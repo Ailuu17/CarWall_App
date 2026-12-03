@@ -1,0 +1,138 @@
+-- MEDIOS_PAGO
+-- Crea la tabla con id y método de pago
+CREATE TABLE medios_pago (
+    id SMALLSERIAL PRIMARY KEY,
+    medio VARCHAR(50) NOT NULL UNIQUE
+);
+
+-- Inserta los posibles valores creando la tabla de referencias ("Pendiente" --> 1)
+INSERT INTO medios_pago (medio)
+VALUES
+('Pendiente'),
+('Taller'),
+('Efectivo'),
+('BROU');
+
+-- Activa capa de seguridad que permite decidir qué filas puede ver o modificar cada usuario. 
+-- Usuario autenticado → puede acceder. Usuario no autenticado → no puede acceder. Todos los autenticados tienen = permisos
+ALTER TABLE medios_pago ENABLE ROW LEVEL SECURITY;
+
+-- TRASLADOS
+-- Crea la tabla con sus columas y define el tipo de dato de cada una
+CREATE TABLE traslados (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    fecha DATE NOT NULL,
+    km_carga VARCHAR(150) NOT NULL, -- Debería ser INTEGER pero a veces ponen "cuidad" en vez del kilometraje
+    km_llegada VARCHAR(150) NOT NULL, -- Debería ser INTEGER pero a veces ponen "cuidad" en vez del kilometraje
+    cliente VARCHAR(150) NOT NULL,
+    vehiculo VARCHAR(200) NOT NULL,
+    costo NUMERIC(10,2) NOT NULL, -- NUMERIC permite definir (cantidad de dígitos, cantidad de decimales)
+    medio_pago_id INTEGER NOT NULL
+        REFERENCES medios_pago(id),
+    creado_por UUID
+        REFERENCES auth.users(id),
+    creado_en TIMESTAMPTZ DEFAULT NOW(),
+    modificado_por UUID
+        REFERENCES auth.users(id),
+    modificado_en TIMESTAMPTZ NULL -- Pq cuando se crea aún no tiene modificaciónes, se define en el frontend con js
+);
+
+-- Restricciones
+-- Costo no negativo
+ALTER TABLE traslados
+ADD CONSTRAINT chk_costo
+CHECK (costo >= 0);
+
+-- Kilometro de llegada mayor al de carga (son los km del camión, no puede restarle)
+ALTER TABLE traslados
+ADD CONSTRAINT chk_km
+CHECK (km_llegada >= km_carga);
+
+-- Activa capa de seguridad que permite decidir qué filas puede ver o modificar cada usuario. 
+-- Usuario autenticado → puede acceder. Usuario no autenticado → no puede acceder. Todos los autenticados tienen = permisos
+ALTER TABLE traslados ENABLE ROW LEVEL SECURITY;
+
+-- COMBUSTIBLE
+-- Crea la tabla con sus columas y define el tipo de dato de cada una
+CREATE TABLE combustible (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(), -- Cógigo largo y encriptado generado auto
+    fecha_llenado DATE NOT NULL,
+    precio NUMERIC(10,2) NOT NULL, -- NUMERIC permite definir (cantidad de dígitos, cantidad de decimales)
+    kilometros INTEGER NOT NULL,
+    litros NUMERIC(8,2) NOT NULL,
+    kilometros_realizados INTEGER NOT NULL,
+    creado_por UUID
+        REFERENCES auth.users(id),
+    creado_en TIMESTAMPTZ DEFAULT NOW(),
+    modificado_por UUID
+        REFERENCES auth.users(id),
+    modificado_en TIMESTAMPTZ NULL -- Pq cuando se crea aún no tiene modificaciónes, se define en el frontend con js
+);
+
+-- Restricciones
+-- Litros de combustible no negativos
+ALTER TABLE combustible
+ADD CONSTRAINT chk_litros
+CHECK (litros > 0);
+
+-- Precio pagado no negativo
+ALTER TABLE combustible
+ADD CONSTRAINT chk_precio
+CHECK (precio >= 0);
+
+-- Activa capa de seguridad que permite decidir qué filas puede ver o modificar cada usuario. 
+-- Usuario autenticado → puede acceder. Usuario no autenticado → no puede acceder. Todos los autenticados tienen = permisos
+ALTER TABLE combustible ENABLE ROW LEVEL SECURITY;
+
+-- PERMISOS (RLS)
+-- Póliticas de seguridad básicas (permisos): dos usuarios que ven todo. Son necesarias pro el RLS 
+-- Usuario autenticado → puede acceder. Usuario no autenticado → no puede acceder.
+-- Traslados 
+CREATE POLICY "Usuarios autenticados pueden ver traslados"
+ON traslados
+FOR SELECT
+TO authenticated
+USING (true);
+
+CREATE POLICY "Usuarios autenticados pueden insertar traslados"
+ON traslados
+FOR INSERT
+TO authenticated
+WITH CHECK (true);
+
+CREATE POLICY "Usuarios autenticados pueden modificar traslados"
+ON traslados
+FOR UPDATE
+TO authenticated
+USING (true);
+
+CREATE POLICY "Usuarios autenticados pueden eliminar traslados"
+ON traslados
+FOR DELETE
+TO authenticated
+USING (true);
+
+-- Combustible
+CREATE POLICY "Usuarios autenticados pueden ver combustible"
+ON combustible
+FOR SELECT
+TO authenticated
+USING (true);
+
+CREATE POLICY "Usuarios autenticados pueden insertar combustible"
+ON combustible
+FOR INSERT
+TO authenticated
+WITH CHECK (true);
+
+CREATE POLICY "Usuarios autenticados pueden modificar combustible"
+ON combustible
+FOR UPDATE
+TO authenticated
+USING (true);
+
+CREATE POLICY "Usuarios autenticados pueden eliminar combustible"
+ON combustible
+FOR DELETE
+TO authenticated
+USING (true);
