@@ -43,11 +43,6 @@ ALTER TABLE traslados
 ADD CONSTRAINT chk_costo
 CHECK (costo >= 0);
 
--- Kilometro de llegada mayor al de carga (son los km del camión, no puede restarle)
-ALTER TABLE traslados
-ADD CONSTRAINT chk_km
-CHECK (km_llegada >= km_carga);
-
 -- Activa capa de seguridad que permite decidir qué filas puede ver o modificar cada usuario. 
 -- Usuario autenticado → puede acceder. Usuario no autenticado → no puede acceder. Todos los autenticados tienen = permisos
 ALTER TABLE traslados ENABLE ROW LEVEL SECURITY;
