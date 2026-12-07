@@ -27,7 +27,7 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 ### Pendientes
 
 - Diseñar la base de datos.
-- Diseñar los wireframes.
+- Definir e implementar la interfaz directamente en CSS, sin utilizar Figma ni wireframes.
 
 ### Problemas detectados
 
@@ -101,7 +101,104 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 
 - Desarrollar el frontend.
 - Conectar el frontend con Supabase.
-- Diseñar los wireframes de las pantallas principales.
+- Definir e implementar las pantallas principales directamente en CSS, sin utilizar Figma ni wireframes.
+
+### Problemas detectados
+
+- No se detectaron problemas.
+
+
+
+## Sesión: 07/12/2026
+
+### Resumen técnico
+
+- Se definieron la identidad visual, la navegación y las pantallas principales del MVP de CarWall.
+- La interfaz se diseñará e implementará directamente en CSS, sin utilizar Figma ni wireframes.
+- Se priorizará el uso desde dispositivos móviles Android.
+
+### Avances realizados
+
+#### Identidad visual
+
+- Valores de marca: confianza, robustez, profesionalismo, rapidez y organización.
+- Paleta de colores:
+  - Principal: `#1D3455` (azul corporativo).
+  - Secundario: `#C46F38` (naranja).
+  - Éxito: `#2E8B57`.
+  - Advertencia: `#FFC107`.
+  - Error: `#D32F2F`.
+  - Fondo: `#F5F7FA`.
+  - Tarjetas: `#FFFFFF`.
+- Estilo general:
+  - Enfoque Mobile First.
+  - Tarjetas amplias y botones visibles y accesibles.
+  - Navegación sencilla y uso de espacio en blanco.
+  - Encabezado y menú inferior fijos.
+
+#### Navegación
+
+- Se definió una barra de navegación inferior permanente con cuatro secciones:
+  - Inicio (Dashboard)
+  - Traslados
+  - Combustible
+  - Historial
+
+#### Pantallas del MVP
+
+1. **Login**
+   - Logo de CarWall, correo electrónico, contraseña y botón "Iniciar sesión".
+   - No incluirá registro de usuarios ni recuperación de contraseña en la primera versión.
+
+2. **Dashboard**
+   - Accesos rápidos para crear un traslado y cargar combustible.
+   - Indicadores: traslados del mes, ingresos del mes, pendientes y combustible del mes.
+
+3. **Listado de Traslados**
+   - Búsqueda y filtros por fecha, cliente y medio de pago.
+   - Cada tarjeta mostrará cliente, vehículo, monto, estado y fecha.
+   - Acciones: ver, editar y archivar.
+   - No se eliminarán registros físicamente.
+
+4. **Nuevo Traslado**
+   - Campos: fecha, km/lugar de carga, km/lugar de llegada, cliente, vehículo, costo y medio de pago.
+   - Cliente y vehículo serán texto libre; el costo será obligatorio.
+   - La fecha se precargará con el día actual y el medio de pago inicial será "Pendiente".
+   - El botón Guardar permanecerá fijo en la parte inferior.
+
+5. **Editar Traslado**
+   - Tendrá la misma estructura que el formulario de nuevo traslado.
+   - Mostrará los datos de auditoría: creado por, fecha de creación, modificado por y fecha de modificación.
+
+6. **Listado de Combustible**
+   - Búsqueda y filtros por mes y año.
+   - Cada registro mostrará fecha, kilometraje, litros y precio.
+   - Acciones: ver, editar y archivar.
+
+7. **Nueva Carga de Combustible**
+   - Campos: fecha, kilometraje actual, precio, litros y kilómetros realizados.
+   - "Kilómetros realizados" representa la distancia recorrida desde la última carga.
+   - Se prevé calcular y mostrar automáticamente el rendimiento en km/l.
+
+8. **Historial**
+   - Será un historial global y compacto que mostrará usuario, acción realizada y fecha y hora.
+   - Registrará la creación y modificación de traslados y cargas de combustible.
+   - No incluirá cambios en medios de pago ni gestión de usuarios.
+
+### Decisiones tomadas
+
+- Diseñar e implementar la interfaz directamente en CSS, sin Figma ni wireframes.
+- Priorizar un diseño Mobile First para Android.
+- Mantener la navegación inferior con Inicio, Traslados, Combustible e Historial.
+- Archivar los registros en lugar de eliminarlos físicamente.
+- Mantener como texto libre los campos de cliente, vehículo y las ubicaciones o kilómetros de carga y llegada.
+- Calcular automáticamente el rendimiento de combustible en km/l.
+- Marcar como valor predefinido la fecha de hoy en los campos DATE
+
+### Pendientes
+
+- Desarrollar las pantallas y componentes visuales directamente en CSS.
+- Conectar el frontend con Supabase.
 
 ### Problemas detectados
 
