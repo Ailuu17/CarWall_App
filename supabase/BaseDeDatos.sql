@@ -70,8 +70,13 @@ CREATE TABLE combustible (
     creado_en TIMESTAMPTZ DEFAULT NOW(),
     modificado_por UUID
         REFERENCES auth.users(id),
-    modificado_en TIMESTAMPTZ NULL -- Pq cuando se crea aún no tiene modificaciónes, se define en el frontend con js
+    modificado_en TIMESTAMPTZ NULL, -- Pq cuando se crea aún no tiene modificaciónes, se define en el frontend con js
+    archivado BOOLEAN NOT NULL DEFAULT FALSE
 );
+
+CREATE INDEX IF NOT EXISTS idx_combustible_activo_fecha
+ON public.combustible (fecha_llenado DESC)
+WHERE archivado = FALSE;
 
 -- Restricciones
 -- Litros de combustible no negativos

@@ -52,6 +52,7 @@ El código de cada módulo está organizado dentro de `src/`; los cambios de esq
 - Cierre de sesión
 - Dashboard básico protegido por autenticación
 - Módulo de traslados con búsqueda, filtros, ordenamiento, alta, edición y archivo lógico
+- Módulo de combustible con búsqueda, filtros mensuales, gasto del período, alta, edición y archivo lógico
 
 ## Configuración de Supabase
 
@@ -66,11 +67,15 @@ La clave publicable de Supabase puede utilizarse en el frontend. No agregar una 
 En proyectos de Supabase existentes, aplicar una vez los SQL de
 `supabase/migrations/20261208000000_add_archivado_to_traslados.sql` y
 `supabase/migrations/20261208000100_allow_authenticated_read_medios_pago.sql`
-desde el SQL Editor antes de usar el módulo. La primera migración agrega
-`archivado` con valor predeterminado `false`; los registros existentes se
-mantienen activos. Las políticas RLS actuales de actualización para usuarios
-autenticados también cubren el archivado. La segunda habilita únicamente la
-lectura del catálogo de medios de pago por usuarios autenticados.
+desde el SQL Editor antes de usar Traslados. Para Combustible, aplicar también
+`supabase/migrations/20261208000200_add_archivado_to_combustible.sql`.
+La migración de Combustible agrega
+`archivado` con valor predeterminado `false` e incorpora un índice parcial para
+consultar las cargas activas; las cargas existentes se mantienen activas. Las
+políticas RLS actuales de actualización para usuarios autenticados también
+cubren el archivado.
+La segunda migración de Traslados habilita únicamente la lectura del catálogo
+de medios de pago por usuarios autenticados.
 
 Para instalaciones nuevas, `BaseDeDatos.sql` ya incluye la columna.
 

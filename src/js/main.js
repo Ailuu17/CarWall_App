@@ -1,6 +1,7 @@
 import "../css/main.css";
 import { supabase } from "./config/supabase.js";
 import { renderLogin } from "./pages/auth/login.js";
+import { renderFuel } from "./pages/combustible/fuel.js";
 import { renderTransfers } from "./pages/traslados/transfers.js";
 
 const app = document.querySelector("#app");
@@ -33,7 +34,7 @@ function renderDashboardContent(session) {
         <button class="quick-action quick-action--primary" type="button" data-page="transfers" data-create-transfer="true">
           Nuevo traslado
         </button>
-        <button class="quick-action quick-action--secondary" type="button">
+        <button class="quick-action quick-action--secondary" type="button" data-page="fuel" data-create-fuel="true">
           Cargar combustible
         </button>
       </div>
@@ -60,11 +61,18 @@ function renderDashboardContent(session) {
   `;
 }
 
-function renderApp(session, page = "dashboard", createTransfer = false) {
+function renderApp(
+  session,
+  page = "dashboard",
+  createTransfer = false,
+  createFuel = false,
+) {
   const content =
     page === "transfers"
       ? '<main class="transfers-page" id="page-content"></main>'
-      : `<main id="page-content">${renderDashboardContent(session)}</main>`;
+      : page === "fuel"
+        ? '<main class="fuel-page" id="page-content"></main>'
+        : `<main id="page-content">${renderDashboardContent(session)}</main>`;
 
   app.innerHTML = `
     <div class="app-shell">
@@ -86,7 +94,7 @@ function renderApp(session, page = "dashboard", createTransfer = false) {
           <span aria-hidden="true">▰</span>
           <span>Traslados</span>
         </button>
-        <button class="bottom-nav__item" type="button">
+        <button class="bottom-nav__item ${page === "fuel" ? "bottom-nav__item--active" : ""}" type="button" data-page="fuel">
           <span aria-hidden="true">◉</span>
           <span>Combustible</span>
         </button>
@@ -116,6 +124,7 @@ function renderApp(session, page = "dashboard", createTransfer = false) {
         session,
         button.dataset.page,
         button.dataset.createTransfer === "true",
+        button.dataset.createFuel === "true",
       );
     });
   });
@@ -126,6 +135,8 @@ function renderApp(session, page = "dashboard", createTransfer = false) {
       session,
       createTransfer,
     );
+  } else if (page === "fuel") {
+    renderFuel(document.querySelector("#page-content"), session, createFuel);
   }
 }
 

@@ -207,7 +207,7 @@ Cada registro representa una carga de combustible.
 Campos:
 
 * Fecha de llenado  
-* Precio (en \$)  
+* Precio (en \$; corresponde al total pagado por la carga)
 * Kilómetros  
 * Litros  
 * Kilómetros realizados
@@ -215,7 +215,7 @@ Campos:
 Reglas:
 
 * Los “kilómetros realizados” refieren a los que se realizaron desde la última carga y los “kilómetros” refieren al kilometraje actual del camión.   
-* Calcular rendimiento por litro (falta definir regla).  
+* No calcular rendimiento por litro en esta versión; queda pendiente definir la regla antes de incorporarlo.
 * Mostrar costos mensuales.  
 * Permitir filtros por fecha.
 

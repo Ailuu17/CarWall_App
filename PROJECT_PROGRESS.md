@@ -300,3 +300,30 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 - En la base Supabase existente faltaba la columna `archivado` requerida por Traslados. Se agregó una migración para crearla con valor predeterminado `false` y un índice parcial para las consultas de registros activos; el esquema completo también quedó actualizado para futuras recreaciones.
 - Los usuarios autenticados no podían leer el catálogo `medios_pago` bajo RLS. Se agregó una migración con la política de lectura correspondiente y se incorporó el cambio al esquema completo.
 - La compilación de producción y las comprobaciones sintácticas finalizaron correctamente.
+
+## Sesión: 08/12/2026 - Módulo Combustible
+
+### Avances realizados
+
+- Se implementó el listado de cargas conectado con Supabase, con búsqueda, filtros por mes y año, ordenamiento y total pagado del período.
+- Se añadieron creación y edición con fecha actual predeterminada, validaciones de formulario y datos de auditoría.
+- Se implementó archivo lógico para excluir cargas archivadas del listado operativo.
+- Se conectó la navegación de Combustible y el acceso rápido desde el Dashboard.
+- Se añadió la migración `20261208000200_add_archivado_to_combustible.sql` y se actualizó `BaseDeDatos.sql` para instalaciones nuevas.
+- Se documentó la aplicación manual de la migración en Supabase para instalaciones existentes.
+
+### Decisiones tomadas
+
+- El campo `precio` representa el total pagado por cada carga, no el precio unitario por litro.
+- No se calcula rendimiento km/L en esta versión; la fórmula queda pendiente de definición.
+- Las cargas archivadas se conservan en la base de datos y no se muestran en el listado activo.
+
+### Pendientes
+
+- Aplicar la migración de archivo lógico de Combustible en Supabase antes de utilizar el módulo en una base existente.
+- Implementar el módulo Historial.
+- Verificar el flujo de Combustible con la migración aplicada en Supabase.
+
+### Problemas detectados
+
+- No se detectaron problemas durante la implementación.
