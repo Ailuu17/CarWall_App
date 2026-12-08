@@ -53,6 +53,7 @@ El código de cada módulo está organizado dentro de `src/`; los cambios de esq
 - Dashboard protegido por autenticación con indicadores mensuales de traslados, ingresos, pagos pendientes y gasto en combustible
 - Módulo de traslados con búsqueda, filtros, ordenamiento, alta, edición y archivo lógico
 - Módulo de combustible con búsqueda, filtros mensuales, gasto del período, alta, edición y archivo lógico
+- Historial global de creaciones y modificaciones de traslados y cargas, con filtros por tipo, usuario y fecha
 
 ## Configuración de Supabase
 

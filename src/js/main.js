@@ -3,6 +3,7 @@ import { supabase } from "./config/supabase.js";
 import { getDashboardMetrics } from "./services/dashboard.js";
 import { renderLogin } from "./pages/auth/login.js";
 import { renderFuel } from "./pages/combustible/fuel.js";
+import { renderHistory } from "./pages/historial/history.js";
 import { renderTransfers } from "./pages/traslados/transfers.js";
 
 const app = document.querySelector("#app");
@@ -125,6 +126,8 @@ function renderApp(
       ? '<main class="transfers-page" id="page-content"></main>'
       : page === "fuel"
         ? '<main class="fuel-page" id="page-content"></main>'
+        : page === "history"
+          ? '<main class="history-page" id="page-content"></main>'
         : `<main id="page-content">${renderDashboardContent(session)}</main>`;
 
   app.innerHTML = `
@@ -151,7 +154,7 @@ function renderApp(
           <span aria-hidden="true">◉</span>
           <span>Combustible</span>
         </button>
-        <button class="bottom-nav__item" type="button">
+        <button class="bottom-nav__item ${page === "history" ? "bottom-nav__item--active" : ""}" type="button" data-page="history">
           <span aria-hidden="true">≡</span>
           <span>Historial</span>
         </button>
@@ -190,6 +193,8 @@ function renderApp(
     );
   } else if (page === "fuel") {
     renderFuel(document.querySelector("#page-content"), session, createFuel);
+  } else if (page === "history") {
+    renderHistory(document.querySelector("#page-content"), session);
   } else {
     loadDashboardMetrics();
   }

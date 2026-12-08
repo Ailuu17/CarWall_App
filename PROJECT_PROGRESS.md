@@ -353,3 +353,27 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 ### Validación
 
 - `vite build` finalizó correctamente.
+
+## Sesión: 08/12/2026 - Módulo Historial
+
+### Avances realizados
+
+- Se implementó una vista global de eventos de creación y modificación de traslados y cargas de combustible.
+- El historial incluye registros archivados y presenta eventos en orden cronológico descendente.
+- Se agregaron filtros por tipo, usuario y rango de fechas; la carga pagina los registros para superar el límite de filas por consulta.
+- La navegación inferior ahora abre Historial y marca la sección activa.
+- No se modificó el esquema: se reutilizan los campos de auditoría existentes.
+
+### Decisiones tomadas
+
+- Los eventos reflejan la auditoría básica actual del registro; no se guarda un historial de versiones.
+- El actor propio se muestra con el correo de la sesión y los demás usuarios con UUID abreviado, ya que el cliente no tiene permiso para leer perfiles de Auth.
+- Archivar un registro aparece como una modificación, siguiendo el modelo de auditoría existente.
+
+### Pendientes
+
+- Validar los eventos con registros reales en Supabase.
+
+### Validación
+
+- `npm run build` finalizó correctamente.
