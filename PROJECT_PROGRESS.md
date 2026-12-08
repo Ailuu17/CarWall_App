@@ -233,3 +233,36 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 ### Problemas detectados
 
 - No se detectaron problemas.
+
+### Ampliación técnica
+
+- Se añadió el SDK oficial `@supabase/supabase-js`.
+- Se creó la configuración de Supabase en `src/js/config/supabase.js`.
+- Se configuró la persistencia de la sesión y la renovación automática del token.
+- Se implementó la pantalla de Login con correo electrónico y contraseña.
+- Se sustituyó la pantalla inicial por una comprobación real de sesión.
+- Se añadió un Dashboard mínimo para usuarios autenticados.
+- Se implementó el cierre de sesión.
+- Se añadió `.env.example` sin exponer secretos reales.
+- Se verificó una compilación de producción con `npm run build`.
+- Se inició y comprobó el servidor local de Vite.
+
+### Próximo módulo
+
+- Implementar el módulo de Traslados: listado, creación, edición y archivo.
+
+## Sesión: 08/12/2026 - Ajuste visual
+
+### Avances realizados
+
+- Se ajustó la interfaz a `Diseño_pantallas.md`.
+- Se incorporaron los activos visuales existentes de CarWall.
+- Se aplicó la paleta principal: azul `#1d3455`, naranja `#c46f38`, fondo `#F5F7FA`.
+- Se agregó el logo centrado en Login.
+- Se actualizó el Dashboard con saludo, acciones rápidas, estadísticas y navegación inferior fija.
+- Se dejó preparada la estructura visual móvil para los próximos módulos.
+
+### Pendientes
+
+- Conectar los indicadores del Dashboard con Supabase.
+- Implementar el módulo de Traslados.

@@ -47,10 +47,18 @@ Las carpetas de `src/` y `supabase/migrations/` son el esqueleto inicial; sus ar
 
 ## Funcionalidades actuales
 
-- Autenticación de usuarios
-- Gestión de traslados
-- Gestión de combustible
-- Dashboard básico
+- Inicio de sesión con correo y contraseña mediante Supabase Auth
+- Sesión persistente
+- Cierre de sesión
+- Dashboard básico protegido por autenticación
+
+## Configuración de Supabase
+
+1. Copiar `.env.example` como `.env`.
+2. Completar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+3. Reiniciar el servidor de Vite después de modificar `.env`.
+
+La clave publicable de Supabase puede utilizarse en el frontend. No agregar una clave `service_role` a este archivo ni al código cliente.
 
 ## Instalación
 
