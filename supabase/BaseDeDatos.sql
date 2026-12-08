@@ -115,11 +115,11 @@ FOR UPDATE
 TO authenticated
 USING (true);
 
-CREATE POLICY "Usuarios autenticados pueden eliminar traslados"
-ON traslados
-FOR DELETE
-TO authenticated
-USING (true);
+-- CREATE POLICY "Usuarios autenticados pueden eliminar traslados"
+-- ON traslados
+-- FOR DELETE
+-- TO authenticated
+-- USING (true);
 
 -- Combustible
 CREATE POLICY "Usuarios autenticados pueden ver combustible"
@@ -140,11 +140,11 @@ FOR UPDATE
 TO authenticated
 USING (true);
 
-CREATE POLICY "Usuarios autenticados pueden eliminar combustible"
-ON combustible
-FOR DELETE
-TO authenticated
-USING (true);
+-- CREATE POLICY "Usuarios autenticados pueden eliminar combustible"
+-- ON combustible
+-- FOR DELETE
+-- TO authenticated
+-- USING (true);
 
 -- Medios de pago
 CREATE POLICY "Usuarios autenticados pueden ver medios de pago"

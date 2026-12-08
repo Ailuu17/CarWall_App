@@ -19,7 +19,7 @@ La estructura inicial separa la interfaz, la lógica de la aplicación y los rec
 
 ```text
 CarWall_App/
-├── Assets/                 # Recursos de marca existentes
+├── assets/                 # Recursos de marca existentes
 ├── index.html              # Entrada HTML de Vite
 ├── package.json            # Scripts y dependencias
 ├── src/

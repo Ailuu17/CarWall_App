@@ -279,19 +279,24 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 - Se conectaron la navegación y el acceso rápido "Nuevo traslado" desde el Dashboard.
 - Se añadieron migraciones para el campo de archivo lógico y la lectura autenticada del catálogo de medios de pago; también se actualizó `BaseDeDatos.sql`.
 - Se documentó la aplicación de las migraciones para instalaciones de Supabase existentes.
+- Se aplicaron las dos migraciones en la base Supabase existente.
+- `BaseDeDatos.sql` representa el esquema completo para recrear una base nueva; las migraciones se aplican a una base existente que todavía no contiene esos cambios.
 
 ### Decisiones tomadas
 
 - Retirar traslados mediante archivo lógico; no se borran físicamente.
 - Mantener los registros archivados fuera del listado operativo.
 - Registrar la identidad del usuario y fecha de creación/modificación en Supabase.
+- Mantener separados el SQL de creación completa y las migraciones incrementales para instancias existentes.
 
 ### Pendientes
 
-- Aplicar las dos migraciones en el proyecto remoto de Supabase antes de utilizar Traslados.
+- Verificar el flujo de Traslados con las migraciones aplicadas; si se recrea la base desde cero, utilizar `BaseDeDatos.sql` sin aplicar también esas migraciones.
 - Resolver nombres visibles para los UUID de otros usuarios; el frontend no puede leer `auth.users` con permisos de cliente.
 - Implementar los módulos Combustible e Historial.
 
 ### Problemas detectados
 
-- Ninguno. La compilación de producción y las comprobaciones sintácticas finalizaron correctamente.
+- En la base Supabase existente faltaba la columna `archivado` requerida por Traslados. Se agregó una migración para crearla con valor predeterminado `false` y un índice parcial para las consultas de registros activos; el esquema completo también quedó actualizado para futuras recreaciones.
+- Los usuarios autenticados no podían leer el catálogo `medios_pago` bajo RLS. Se agregó una migración con la política de lectura correspondiente y se incorporó el cambio al esquema completo.
+- La compilación de producción y las comprobaciones sintácticas finalizaron correctamente.
