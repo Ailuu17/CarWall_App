@@ -50,6 +50,7 @@ El código de cada módulo está organizado dentro de `src/`; los cambios de esq
 - Inicio de sesión con correo y contraseña mediante Supabase Auth
 - Sesión persistente
 - Cierre de sesión
+- Aplicación PWA instalable con iconos propios, modo de pantalla completa y caché básica sin conexión
 - Dashboard protegido por autenticación con indicadores mensuales de traslados, ingresos, pagos pendientes y gasto en combustible
 - Módulo de traslados con búsqueda, filtros, ordenamiento, alta, edición y archivo lógico
 - Módulo de combustible con búsqueda, filtros mensuales, gasto del período, alta, edición y archivo lógico
@@ -94,6 +95,14 @@ Requisitos: Node.js 18 o superior.
 3. Abrir en el navegador la URL que muestra Vite (por defecto, `http://localhost:5173`).
 
 Para generar la versión de producción, ejecutar `npm run build`. El resultado se guarda en `dist/`; `npm run preview` permite revisarlo localmente.
+
+### Publicación como PWA
+
+Publicar el contenido completo de `dist/` en un hosting con HTTPS. El Service Worker
+solo queda habilitado en el origen publicado o en `localhost`; no basta con abrir
+`index.html` directamente desde el explorador de archivos. Después de publicar,
+Chrome Android podrá ofrecer la instalación y la aplicación podrá conservar una
+versión básica de su interfaz disponible sin conexión.
 
 ## Usuarios
 

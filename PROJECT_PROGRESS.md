@@ -377,3 +377,30 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 ### Validación
 
 - `npm run build` finalizó correctamente.
+
+## Sesión: 08/12/2026 - PWA
+
+### Avances realizados
+
+- Se agregó el manifiesto web con nombre, idioma, colores, modo standalone y iconos de instalación.
+- Se añadieron iconos PWA de 192 px y 512 px en `public/icons/`.
+- Se configuraron metadatos para Android y Apple.
+- Se agregó un Service Worker con caché del app shell, navegación offline y caché runtime de recursos locales.
+- Se agregó la solicitud de instalación desde Android y el aviso visual de conexión disponible o perdida.
+
+### Decisiones tomadas
+
+- Mantener la red como fuente principal de datos de Supabase y utilizar el caché únicamente para la interfaz y recursos locales.
+- Mostrar un botón "Instalar" cuando Chrome Android habilita el evento de instalación.
+- Mantener el Service Worker fuera de la interfaz React/Vite como archivo público estático.
+
+### Pendientes
+
+- Publicar la aplicación por HTTPS para habilitar la instalación PWA completa.
+- Probar instalación y modo offline en Chrome Android con la versión publicada.
+- Verificar que los iconos finalizados sean aceptados por los servicios de instalación.
+
+### Validación
+
+- `npm run build` finalizó correctamente.
+- Se verificó que `dist/` contiene el manifiesto, el Service Worker, los iconos y los recursos visuales utilizados por la PWA.
