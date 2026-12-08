@@ -183,7 +183,7 @@ Reglas:
 * Debe existir filtrado.  
 * Debe existir búsqueda.  
 * Debe existir ordenamiento.  
-* Debe existir edición y eliminación.  
+* Debe existir edición y archivo lógico; los traslados no se eliminan físicamente.
 * Cada registro deberá almacenar en un módulo aparte (\#3: “Registros y cambios”):  
   * Una tabla que diga quien creó el registro y cuando y en caso de que exista una modificación también fecha de modificación y quien la realizó. No se requiere un historial completo de versiones (posible mejora a futuro).  
 * Debe ser posible ordenar por cualquier columna.  

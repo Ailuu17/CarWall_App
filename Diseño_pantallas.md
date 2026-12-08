@@ -145,7 +145,7 @@ Al tocar una tarjeta:
 
 👁 Ver  
 ✏ Editar  
-🗑 Eliminar  
+📦 Archivar
 ---
 
 # **4\. Nuevo Traslado**

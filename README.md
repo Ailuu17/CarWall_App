@@ -43,7 +43,7 @@ CarWall_App/
 └── PROJECT_PROGRESS.md
 ```
 
-Las carpetas de `src/` y `supabase/migrations/` son el esqueleto inicial; sus archivos se agregarán al implementar cada parte. El archivo SQL actual de la base de datos y los recursos existentes se mantienen en su ubicación actual por ahora.
+El código de cada módulo está organizado dentro de `src/`; los cambios de esquema se mantienen en `supabase/migrations/`. El archivo SQL base de la base de datos y los recursos existentes conservan su ubicación actual.
 
 ## Funcionalidades actuales
 
@@ -51,6 +51,7 @@ Las carpetas de `src/` y `supabase/migrations/` son el esqueleto inicial; sus ar
 - Sesión persistente
 - Cierre de sesión
 - Dashboard básico protegido por autenticación
+- Módulo de traslados con búsqueda, filtros, ordenamiento, alta, edición y archivo lógico
 
 ## Configuración de Supabase
 
@@ -59,6 +60,19 @@ Las carpetas de `src/` y `supabase/migrations/` son el esqueleto inicial; sus ar
 3. Reiniciar el servidor de Vite después de modificar `.env`.
 
 La clave publicable de Supabase puede utilizarse en el frontend. No agregar una clave `service_role` a este archivo ni al código cliente.
+
+### Preparar la base de datos para Traslados
+
+En proyectos de Supabase existentes, aplicar una vez los SQL de
+`supabase/migrations/20261208000000_add_archivado_to_traslados.sql` y
+`supabase/migrations/20261208000100_allow_authenticated_read_medios_pago.sql`
+desde el SQL Editor antes de usar el módulo. La primera migración agrega
+`archivado` con valor predeterminado `false`; los registros existentes se
+mantienen activos. Las políticas RLS actuales de actualización para usuarios
+autenticados también cubren el archivado. La segunda habilita únicamente la
+lectura del catálogo de medios de pago por usuarios autenticados.
+
+Para instalaciones nuevas, `BaseDeDatos.sql` ya incluye la columna.
 
 ## Instalación
 

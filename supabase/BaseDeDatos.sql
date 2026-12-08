@@ -34,8 +34,17 @@ CREATE TABLE traslados (
     creado_en TIMESTAMPTZ DEFAULT NOW(),
     modificado_por UUID
         REFERENCES auth.users(id),
-    modificado_en TIMESTAMPTZ NULL -- Pq cuando se crea aún no tiene modificaciónes, se define en el frontend con js
+    modificado_en TIMESTAMPTZ NULL, -- Pq cuando se crea aún no tiene modificaciónes, se define en el frontend con js
+    archivado BOOLEAN NOT NULL DEFAULT FALSE
 );
+
+-- Migración para agregar la columna "archivado" y crear un índice para optimizar las consultas de traslados activos (no archivados).
+ALTER TABLE public.traslados
+ADD COLUMN IF NOT EXISTS archivado BOOLEAN NOT NULL DEFAULT FALSE;
+
+CREATE INDEX IF NOT EXISTS idx_traslados_activos_fecha
+ON public.traslados (fecha DESC)
+WHERE archivado = FALSE;
 
 -- Restricciones
 -- Costo no negativo
@@ -79,12 +88,17 @@ CHECK (precio >= 0);
 -- Usuario autenticado → puede acceder. Usuario no autenticado → no puede acceder. Todos los autenticados tienen = permisos
 ALTER TABLE combustible ENABLE ROW LEVEL SECURITY;
 
--- PERMISOS (RLS)
--- Póliticas de seguridad básicas (permisos): dos usuarios que ven todo. Son necesarias pro el RLS 
+-- PERMISOS (RLS): Póliticas de seguridad básicas (permisos): dos usuarios que ven todo. Son necesarias pro el RLS 
 -- Usuario autenticado → puede acceder. Usuario no autenticado → no puede acceder.
 -- Traslados 
 CREATE POLICY "Usuarios autenticados pueden ver traslados"
 ON traslados
+FOR SELECT
+TO authenticated
+USING (true);
+
+CREATE POLICY "Usuarios autenticados pueden ver medios de pago"
+ON medios_pago
 FOR SELECT
 TO authenticated
 USING (true);
@@ -129,5 +143,12 @@ USING (true);
 CREATE POLICY "Usuarios autenticados pueden eliminar combustible"
 ON combustible
 FOR DELETE
+TO authenticated
+USING (true);
+
+-- Medios de pago
+CREATE POLICY "Usuarios autenticados pueden ver medios de pago"
+ON public.medios_pago
+FOR SELECT
 TO authenticated
 USING (true);

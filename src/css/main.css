@@ -277,6 +277,282 @@ h1 {
   color: var(--carwall-orange);
 }
 
+.transfers-page {
+  width: min(100%, 960px);
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.transfers__heading,
+.transfer-form-card__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.transfers__heading h1,
+.transfer-form-card__heading h2 {
+  color: var(--carwall-blue);
+}
+
+.transfers__heading p {
+  margin: 8px 0 0;
+  color: #52616b;
+}
+
+.transfers__new {
+  flex: 0 0 auto;
+}
+
+.transfer-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0 16px;
+  padding: 16px;
+  border: 1px solid #edf0f4;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(29 52 85 / 6%);
+}
+
+.transfer-filters label,
+.transfer-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--carwall-blue);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.transfer-filters input,
+.transfer-filters select,
+.transfer-form input,
+.transfer-form select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #ccd4df;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+}
+
+.transfer-filters input:focus,
+.transfer-filters select:focus,
+.transfer-form input:focus,
+.transfer-form select:focus {
+  border-color: var(--carwall-blue);
+  outline: 3px solid rgb(29 52 85 / 15%);
+}
+
+.transfer-filters__search {
+  grid-column: 1 / -1;
+}
+
+.transfers__status {
+  min-height: 1.5em;
+  margin: 12px 0;
+  color: #52616b;
+  font-weight: 700;
+}
+
+.transfers__status--error {
+  color: var(--error);
+}
+
+.transfer-list {
+  display: grid;
+  gap: 12px;
+}
+
+.transfer-card,
+.transfer-form-card {
+  padding: 18px;
+  border: 1px solid #edf0f4;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 8px 24px rgb(29 52 85 / 8%);
+}
+
+.transfer-card--pending {
+  border-left: 5px solid var(--warning);
+}
+
+.transfer-card__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #52616b;
+}
+
+.transfer-card__heading strong {
+  color: var(--carwall-blue);
+  font-size: 1.125rem;
+}
+
+.transfer-card__client {
+  margin: 16px 0 4px;
+  color: var(--carwall-blue);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.transfer-card__vehicle {
+  margin: 0 0 12px;
+  color: #52616b;
+}
+
+.payment-badge {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #e8f4ec;
+  color: var(--success);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.payment-badge--pending {
+  background: #fff3cd;
+  color: #775900;
+}
+
+.transfer-card__details {
+  margin-top: 14px;
+  color: #52616b;
+}
+
+.transfer-card__details summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  color: var(--carwall-blue);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.transfer-card__details dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+}
+
+.transfer-card__details dt {
+  font-weight: 700;
+}
+
+.transfer-card__details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.transfer-card__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.transfer-card__actions button {
+  flex: 1;
+  min-height: 44px;
+}
+
+.archive-button {
+  padding: 10px 14px;
+  border: 1px solid #e8c5c5;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--error);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.archive-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.transfer-list__empty {
+  padding: 24px 16px;
+  border-radius: 12px;
+  background: #fff;
+  color: #52616b;
+  text-align: center;
+}
+
+.transfer-form-card {
+  margin-top: 20px;
+  scroll-margin-top: 84px;
+}
+
+.transfer-form-card__heading {
+  margin-bottom: 16px;
+}
+
+.transfer-form-card__heading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.transfer-form {
+  display: grid;
+  gap: 14px;
+}
+
+.transfer-audit {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #f5f7fa;
+  overflow-wrap: anywhere;
+}
+
+.transfer-audit h3 {
+  margin: 0 0 8px;
+  color: var(--carwall-blue);
+}
+
+.transfer-audit p {
+  margin: 6px 0;
+  font-size: 0.875rem;
+}
+
+.transfer-form__status {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--error);
+}
+
+.transfer-form__submit {
+  position: sticky;
+  bottom: 82px;
+  z-index: 5;
+  width: 100%;
+  box-shadow: 0 6px 18px rgb(29 52 85 / 20%);
+}
+
+@media (min-width: 700px) {
+  .transfer-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .transfer-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .transfer-form__status,
+  .transfer-form__submit,
+  .transfer-audit {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 480px) {
   body:has(.auth-card) {
     align-items: start;
@@ -290,5 +566,14 @@ h1 {
 
   .dashboard {
     padding-top: 20px;
+  }
+
+  .transfers-page {
+    padding-top: 20px;
+  }
+
+  .transfers__heading {
+    align-items: stretch;
+    flex-direction: column;
   }
 }

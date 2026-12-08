@@ -266,3 +266,32 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 
 - Conectar los indicadores del Dashboard con Supabase.
 - Implementar el módulo de Traslados.
+
+## Sesión: 08/12/2026 - Módulo Traslados
+
+### Avances realizados
+
+- Se implementó el listado de traslados conectado con Supabase.
+- Se agregaron búsqueda por cliente, vehículo y ubicación; filtros por rango de fechas y medio de pago; y ordenamiento por las columnas principales.
+- Se implementaron creación y edición con validación de campos, fecha actual por defecto y medio de pago inicial "Pendiente".
+- Se incorporaron detalle de auditoría y formato de fecha/hora de Uruguay.
+- Se implementó el archivo lógico, que conserva los registros y actualiza los campos de modificación.
+- Se conectaron la navegación y el acceso rápido "Nuevo traslado" desde el Dashboard.
+- Se añadieron migraciones para el campo de archivo lógico y la lectura autenticada del catálogo de medios de pago; también se actualizó `BaseDeDatos.sql`.
+- Se documentó la aplicación de las migraciones para instalaciones de Supabase existentes.
+
+### Decisiones tomadas
+
+- Retirar traslados mediante archivo lógico; no se borran físicamente.
+- Mantener los registros archivados fuera del listado operativo.
+- Registrar la identidad del usuario y fecha de creación/modificación en Supabase.
+
+### Pendientes
+
+- Aplicar las dos migraciones en el proyecto remoto de Supabase antes de utilizar Traslados.
+- Resolver nombres visibles para los UUID de otros usuarios; el frontend no puede leer `auth.users` con permisos de cliente.
+- Implementar los módulos Combustible e Historial.
+
+### Problemas detectados
+
+- Ninguno. La compilación de producción y las comprobaciones sintácticas finalizaron correctamente.

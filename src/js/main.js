@@ -1,14 +1,70 @@
 import "../css/main.css";
 import { supabase } from "./config/supabase.js";
 import { renderLogin } from "./pages/auth/login.js";
+import { renderTransfers } from "./pages/traslados/transfers.js";
 
 const app = document.querySelector("#app");
 
-function renderDashboard(session) {
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+
+    return entities[character];
+  });
+}
+
+function renderDashboardContent(session) {
   const emailName = session.user.email?.split("@")[0] ?? "Usuario";
   const displayName =
     session.user.user_metadata?.full_name ||
     emailName.charAt(0).toUpperCase() + emailName.slice(1);
+
+  return `
+    <section class="dashboard">
+      <p class="dashboard__greeting">Hola, ${escapeHtml(displayName)}</p>
+
+      <div class="quick-actions">
+        <button class="quick-action quick-action--primary" type="button" data-page="transfers" data-create-transfer="true">
+          Nuevo traslado
+        </button>
+        <button class="quick-action quick-action--secondary" type="button">
+          Cargar combustible
+        </button>
+      </div>
+
+      <section class="dashboard__stats" aria-label="Resumen mensual">
+        <article class="stat-card">
+          <span class="stat-card__label">Traslados del mes</span>
+          <strong class="stat-card__value">—</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-card__label">Ingresos del mes</span>
+          <strong class="stat-card__value">$—</strong>
+        </article>
+        <article class="stat-card stat-card--warning">
+          <span class="stat-card__label">Pendientes</span>
+          <strong class="stat-card__value">—</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-card__label">Combustible del mes</span>
+          <strong class="stat-card__value">$—</strong>
+        </article>
+      </section>
+    </section>
+  `;
+}
+
+function renderApp(session, page = "dashboard", createTransfer = false) {
+  const content =
+    page === "transfers"
+      ? '<main class="transfers-page" id="page-content"></main>'
+      : `<main id="page-content">${renderDashboardContent(session)}</main>`;
 
   app.innerHTML = `
     <div class="app-shell">
@@ -19,44 +75,14 @@ function renderDashboard(session) {
         </button>
       </header>
 
-      <main class="dashboard">
-        <p class="dashboard__greeting">Hola, ${displayName}</p>
-
-        <div class="quick-actions">
-          <button class="quick-action quick-action--primary" type="button">
-            Nuevo traslado
-          </button>
-          <button class="quick-action quick-action--secondary" type="button">
-            Cargar combustible
-          </button>
-        </div>
-
-        <section class="dashboard__stats" aria-label="Resumen mensual">
-          <article class="stat-card">
-            <span class="stat-card__label">Traslados del mes</span>
-            <strong class="stat-card__value">—</strong>
-          </article>
-          <article class="stat-card">
-            <span class="stat-card__label">Ingresos del mes</span>
-            <strong class="stat-card__value">$—</strong>
-          </article>
-          <article class="stat-card stat-card--warning">
-            <span class="stat-card__label">Pendientes</span>
-            <strong class="stat-card__value">—</strong>
-          </article>
-          <article class="stat-card">
-            <span class="stat-card__label">Combustible del mes</span>
-            <strong class="stat-card__value">$—</strong>
-          </article>
-        </section>
-      </main>
+      ${content}
 
       <nav class="bottom-nav" aria-label="Navegación principal">
-        <button class="bottom-nav__item bottom-nav__item--active" type="button">
+        <button class="bottom-nav__item ${page === "dashboard" ? "bottom-nav__item--active" : ""}" type="button" data-page="dashboard">
           <span aria-hidden="true">⌂</span>
           <span>Inicio</span>
         </button>
-        <button class="bottom-nav__item" type="button">
+        <button class="bottom-nav__item ${page === "transfers" ? "bottom-nav__item--active" : ""}" type="button" data-page="transfers">
           <span aria-hidden="true">▰</span>
           <span>Traslados</span>
         </button>
@@ -83,6 +109,24 @@ function renderDashboard(session) {
         window.alert(`No se pudo cerrar la sesión: ${error.message}`);
       }
     });
+
+  document.querySelectorAll("[data-page]").forEach((button) => {
+    button.addEventListener("click", () => {
+      renderApp(
+        session,
+        button.dataset.page,
+        button.dataset.createTransfer === "true",
+      );
+    });
+  });
+
+  if (page === "transfers") {
+    renderTransfers(
+      document.querySelector("#page-content"),
+      session,
+      createTransfer,
+    );
+  }
 }
 
 async function login(credentials) {
@@ -98,7 +142,7 @@ async function login(credentials) {
     };
   }
 
-  renderDashboard(data.session);
+  renderApp(data.session);
   return { success: true };
 }
 
@@ -108,7 +152,7 @@ async function initialize() {
   } = await supabase.auth.getSession();
 
   if (session) {
-    renderDashboard(session);
+    renderApp(session);
   } else {
     renderLogin(app, login);
   }
@@ -118,7 +162,7 @@ supabase.auth.onAuthStateChange((event, session) => {
   if (event === "SIGNED_OUT") {
     renderLogin(app, login);
   } else if (session) {
-    renderDashboard(session);
+    renderApp(session);
   }
 });
 
