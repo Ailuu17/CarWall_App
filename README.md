@@ -50,7 +50,7 @@ El código de cada módulo está organizado dentro de `src/`; los cambios de esq
 - Inicio de sesión con correo y contraseña mediante Supabase Auth
 - Sesión persistente
 - Cierre de sesión
-- Dashboard básico protegido por autenticación
+- Dashboard protegido por autenticación con indicadores mensuales de traslados, ingresos, pagos pendientes y gasto en combustible
 - Módulo de traslados con búsqueda, filtros, ordenamiento, alta, edición y archivo lógico
 - Módulo de combustible con búsqueda, filtros mensuales, gasto del período, alta, edición y archivo lógico
 
@@ -76,8 +76,13 @@ políticas RLS actuales de actualización para usuarios autenticados también
 cubren el archivado.
 La segunda migración de Traslados habilita únicamente la lectura del catálogo
 de medios de pago por usuarios autenticados.
+Para habilitar los indicadores del Dashboard en proyectos existentes, aplicar
+`supabase/migrations/20261208000300_add_dashboard_metrics.sql` desde el SQL
+Editor. La función suma únicamente registros activos del mes en curso,
+respetando RLS; los ingresos incluyen también los traslados pendientes.
 
-Para instalaciones nuevas, `BaseDeDatos.sql` ya incluye la columna.
+Para instalaciones nuevas, `BaseDeDatos.sql` incluye el esquema, las políticas
+RLS y la función de indicadores.
 
 ## Instalación
 

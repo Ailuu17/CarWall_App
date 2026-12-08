@@ -1,10 +1,16 @@
 import "../css/main.css";
 import { supabase } from "./config/supabase.js";
+import { getDashboardMetrics } from "./services/dashboard.js";
 import { renderLogin } from "./pages/auth/login.js";
 import { renderFuel } from "./pages/combustible/fuel.js";
 import { renderTransfers } from "./pages/traslados/transfers.js";
 
 const app = document.querySelector("#app");
+const currencyFormatter = new Intl.NumberFormat("es-UY", {
+  style: "currency",
+  currency: "UYU",
+});
+const countFormatter = new Intl.NumberFormat("es-UY");
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => {
@@ -42,23 +48,70 @@ function renderDashboardContent(session) {
       <section class="dashboard__stats" aria-label="Resumen mensual">
         <article class="stat-card">
           <span class="stat-card__label">Traslados del mes</span>
-          <strong class="stat-card__value">—</strong>
+          <strong class="stat-card__value" id="dashboard-transfer-count">—</strong>
         </article>
         <article class="stat-card">
           <span class="stat-card__label">Ingresos del mes</span>
-          <strong class="stat-card__value">$—</strong>
+          <strong class="stat-card__value" id="dashboard-income">$—</strong>
+          <span class="stat-card__note">Incluye traslados pendientes</span>
         </article>
         <article class="stat-card stat-card--warning">
           <span class="stat-card__label">Pendientes</span>
-          <strong class="stat-card__value">—</strong>
+          <strong class="stat-card__value" id="dashboard-pending-count">—</strong>
         </article>
         <article class="stat-card">
           <span class="stat-card__label">Combustible del mes</span>
-          <strong class="stat-card__value">$—</strong>
+          <strong class="stat-card__value" id="dashboard-fuel-expense">$—</strong>
         </article>
       </section>
+      <p class="dashboard__status" id="dashboard-status" role="status" aria-live="polite">
+        Cargando resumen...
+      </p>
     </section>
   `;
+}
+
+function currentMonthRange() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Montevideo",
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(new Date());
+  const dateParts = Object.fromEntries(
+    parts.map(({ type, value }) => [type, value]),
+  );
+  const year = Number(dateParts.year);
+  const month = Number(dateParts.month);
+
+  return {
+    startDate: `${dateParts.year}-${dateParts.month}-01`,
+    endDate: new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10),
+  };
+}
+
+async function loadDashboardMetrics() {
+  const dashboard = document.querySelector(".dashboard");
+  const status = dashboard?.querySelector("#dashboard-status");
+  if (!status) return;
+  const transferCount = dashboard.querySelector("#dashboard-transfer-count");
+  const income = dashboard.querySelector("#dashboard-income");
+  const pendingCount = dashboard.querySelector("#dashboard-pending-count");
+  const fuelExpense = dashboard.querySelector("#dashboard-fuel-expense");
+
+  const { startDate, endDate } = currentMonthRange();
+  const { data, error } = await getDashboardMetrics(startDate, endDate);
+
+  if (error) {
+    status.textContent = `No se pudieron cargar los indicadores: ${error.message}`;
+    status.classList.add("dashboard__status--error");
+    return;
+  }
+
+  transferCount.textContent = countFormatter.format(Number(data.transfers_count));
+  income.textContent = currencyFormatter.format(Number(data.income));
+  pendingCount.textContent = countFormatter.format(Number(data.pending_count));
+  fuelExpense.textContent = currencyFormatter.format(Number(data.fuel_expense));
+  status.textContent = "Resumen del mes actualizado.";
 }
 
 function renderApp(
@@ -137,6 +190,8 @@ function renderApp(
     );
   } else if (page === "fuel") {
     renderFuel(document.querySelector("#page-content"), session, createFuel);
+  } else {
+    loadDashboardMetrics();
   }
 }
 

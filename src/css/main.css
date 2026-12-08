@@ -239,6 +239,22 @@ h1 {
   font-size: 1.75rem;
 }
 
+.stat-card__note {
+  color: #52616b;
+  font-size: 0.75rem;
+}
+
+.dashboard__status {
+  min-height: 1.5em;
+  margin: 12px 0 0;
+  color: #52616b;
+  font-size: 0.875rem;
+}
+
+.dashboard__status--error {
+  color: var(--error);
+}
+
 .bottom-nav {
   position: fixed;
   right: 0;

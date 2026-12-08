@@ -327,3 +327,29 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 ### Problemas detectados
 
 - No se detectaron problemas durante la implementación.
+
+## Sesión: 08/12/2026 - Indicadores del Dashboard
+
+### Avances realizados
+
+- Se conectaron los indicadores mensuales del Dashboard con datos reales de Supabase.
+- Se agregó la función `get_dashboard_metrics`, que calcula en PostgreSQL el total de traslados, ingresos, pagos pendientes y gasto en combustible.
+- Los cálculos excluyen registros archivados y usan el mes calendario de Uruguay.
+- Se agregaron estados visibles de carga y error para los indicadores.
+- Se añadió la migración `20261208000300_add_dashboard_metrics.sql` y se incorporó la función al esquema para instalaciones nuevas.
+- Se documentó la aplicación de la migración en `README.md`.
+
+### Decisiones tomadas
+
+- Los ingresos representan el costo total de traslados del mes e incluyen los pendientes; el indicador de pendientes muestra cuántos siguen sin cobrar.
+- Los agregados se calculan en la base de datos para evitar resultados incompletos por límites de filas del cliente.
+- La función utiliza los permisos RLS del usuario autenticado y no está disponible para usuarios anónimos.
+
+### Pendientes
+
+- Aplicar la nueva migración en el proyecto Supabase existente antes de probar los indicadores allí.
+- Verificar los resultados con registros reales de traslados y combustible.
+
+### Validación
+
+- `vite build` finalizó correctamente.
