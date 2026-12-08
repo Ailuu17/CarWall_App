@@ -4,6 +4,10 @@ import {
   getFuelEntries,
   updateFuelEntry,
 } from "../../services/fuel.js";
+import {
+  auditActorLabel,
+  getProfilesByIds,
+} from "../../services/profiles.js";
 
 const currencyFormatter = new Intl.NumberFormat("es-UY", {
   style: "currency",
@@ -48,12 +52,6 @@ function localDateValue() {
   return new Date(now.getTime() - offset).toISOString().slice(0, 10);
 }
 
-function auditActor(userId, session) {
-  if (!userId) return "No disponible";
-  if (userId === session.user.id) return session.user.email || "Usuario actual";
-  return `Usuario ${userId.slice(0, 8)}`;
-}
-
 function fuelErrorMessage(error) {
   if (["42703", "PGRST204"].includes(error.code)) {
     return "No se encontró la columna de archivo lógico. Aplica la migración de Supabase supabase/migrations/20261208000200_add_archivado_to_combustible.sql y vuelve a cargar la página.";
@@ -62,7 +60,7 @@ function fuelErrorMessage(error) {
   return error.message || "Ocurrió un error inesperado al guardar la carga.";
 }
 
-function cardMarkup(entry, session) {
+function cardMarkup(entry, session, profiles) {
   return `
     <article class="fuel-card">
       <div class="fuel-card__heading">
@@ -81,11 +79,11 @@ function cardMarkup(entry, session) {
         <summary>Ver auditoría</summary>
         <dl>
           <dt>Creado por</dt>
-          <dd>${escapeHtml(auditActor(entry.creado_por, session))}</dd>
+          <dd>${escapeHtml(auditActorLabel(entry.creado_por, profiles, session))}</dd>
           <dt>Fecha de creación</dt>
           <dd>${escapeHtml(formatDateTime(entry.creado_en))}</dd>
           <dt>Modificado por</dt>
-          <dd>${escapeHtml(auditActor(entry.modificado_por, session))}</dd>
+          <dd>${escapeHtml(auditActorLabel(entry.modificado_por, profiles, session))}</dd>
           <dt>Fecha de modificación</dt>
           <dd>${escapeHtml(formatDateTime(entry.modificado_en))}</dd>
         </dl>
@@ -186,6 +184,8 @@ export async function renderFuel(container, session, createFuelOnLoad = false) {
   const periodLabel = container.querySelector("#fuel-period-label");
   const periodTotal = container.querySelector("#fuel-period-total");
   let entries = [];
+  let profiles = new Map();
+  let profileLoadWarning = "";
 
   function drawList() {
     const month = monthFilter.value;
@@ -244,9 +244,14 @@ export async function renderFuel(container, session, createFuelOnLoad = false) {
     });
 
     status.classList.remove("fuel__status--error");
-    status.textContent = `${filtered.length} ${filtered.length === 1 ? "carga" : "cargas"}`;
+    status.textContent = [
+      `${filtered.length} ${filtered.length === 1 ? "carga" : "cargas"}`,
+      profileLoadWarning,
+    ]
+      .filter(Boolean)
+      .join(" · ");
     list.innerHTML = filtered.length
-      ? filtered.map((entry) => cardMarkup(entry, session)).join("")
+      ? filtered.map((entry) => cardMarkup(entry, session, profiles)).join("")
       : '<p class="fuel-list__empty">No hay cargas que coincidan con los filtros.</p>';
   }
 
@@ -267,6 +272,13 @@ export async function renderFuel(container, session, createFuelOnLoad = false) {
 
     container.querySelector("#new-fuel").disabled = false;
     entries = data;
+    const profileResult = await getProfilesByIds(
+      entries.flatMap((entry) => [entry.creado_por, entry.modificado_por]),
+    );
+    profiles = profileResult.data;
+    profileLoadWarning = profileResult.error
+      ? `No se pudieron cargar los nombres de auditoría: ${profileResult.error.message}`
+      : "";
     const selectedYear = yearFilter.value;
     const years = new Set([currentYear]);
     entries.forEach((entry) => years.add(entry.fecha_llenado.slice(0, 4)));
@@ -323,9 +335,9 @@ export async function renderFuel(container, session, createFuelOnLoad = false) {
               ? `
                 <section class="fuel-audit" aria-label="Auditoría">
                   <h3>Auditoría</h3>
-                  <p>Creado por: ${escapeHtml(auditActor(entry.creado_por, session))}</p>
+                  <p>Creado por: ${escapeHtml(auditActorLabel(entry.creado_por, profiles, session))}</p>
                   <p>Fecha de creación: ${escapeHtml(formatDateTime(entry.creado_en))}</p>
-                  <p>Modificado por: ${escapeHtml(auditActor(entry.modificado_por, session))}</p>
+                  <p>Modificado por: ${escapeHtml(auditActorLabel(entry.modificado_por, profiles, session))}</p>
                   <p>Fecha de modificación: ${escapeHtml(formatDateTime(entry.modificado_en))}</p>
                 </section>
               `

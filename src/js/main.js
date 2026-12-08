@@ -5,6 +5,7 @@ import { renderLogin } from "./pages/auth/login.js";
 import { renderFuel } from "./pages/combustible/fuel.js";
 import { renderHistory } from "./pages/historial/history.js";
 import { renderTransfers } from "./pages/traslados/transfers.js";
+import { syncAuthenticatedProfile } from "./services/profiles.js";
 
 const app = document.querySelector("#app");
 const currencyFormatter = new Intl.NumberFormat("es-UY", {
@@ -120,6 +121,7 @@ function renderApp(
   page = "dashboard",
   createTransfer = false,
   createFuel = false,
+  profileSyncError = null,
 ) {
   const content =
     page === "transfers"
@@ -140,6 +142,11 @@ function renderApp(
       </header>
 
       ${content}
+      ${
+        profileSyncError
+          ? `<p class="profile-sync-warning" role="status">No se pudo sincronizar el nombre de usuario: ${escapeHtml(profileSyncError)}. Los nombres de auditoría podrían no estar actualizados.</p>`
+          : ""
+      }
 
       <nav class="bottom-nav" aria-label="Navegación principal">
         <button class="bottom-nav__item ${page === "dashboard" ? "bottom-nav__item--active" : ""}" type="button" data-page="dashboard">
@@ -183,6 +190,7 @@ function renderApp(
         button.dataset.page,
         button.dataset.createTransfer === "true",
         button.dataset.createFuel === "true",
+        profileSyncError,
       );
     });
   });
@@ -202,6 +210,11 @@ function renderApp(
   }
 }
 
+async function renderAuthenticatedSession(session) {
+  const { error } = await syncAuthenticatedProfile(session.user);
+  renderApp(session, "dashboard", false, false, error?.message ?? null);
+}
+
 async function login(credentials) {
   const { data, error } = await supabase.auth.signInWithPassword(credentials);
 
@@ -215,7 +228,7 @@ async function login(credentials) {
     };
   }
 
-  renderApp(data.session);
+  await renderAuthenticatedSession(data.session);
   return { success: true };
 }
 
@@ -225,7 +238,7 @@ async function initialize() {
   } = await supabase.auth.getSession();
 
   if (session) {
-    renderApp(session);
+    await renderAuthenticatedSession(session);
   } else {
     renderLogin(app, login);
   }
@@ -318,7 +331,9 @@ supabase.auth.onAuthStateChange((event, session) => {
   if (event === "SIGNED_OUT") {
     renderLogin(app, login);
   } else if (session) {
-    renderApp(session);
+    window.setTimeout(() => {
+      void renderAuthenticatedSession(session);
+    }, 0);
   }
 });
 

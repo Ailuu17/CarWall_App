@@ -5,6 +5,10 @@ import {
   getTransfers,
   updateTransfer,
 } from "../../services/transfers.js";
+import {
+  auditActorLabel,
+  getProfilesByIds,
+} from "../../services/profiles.js";
 
 const currencyFormatter = new Intl.NumberFormat("es-UY", {
   style: "currency",
@@ -53,13 +57,7 @@ function transferErrorMessage(error) {
   return error.message || "Ocurrió un error inesperado al guardar el traslado.";
 }
 
-function auditActor(userId, session) {
-  if (!userId) return "No disponible";
-  if (userId === session.user.id) return session.user.email || "Usuario actual";
-  return `Usuario ${userId.slice(0, 8)}`;
-}
-
-function cardMarkup(transfer, session) {
+function cardMarkup(transfer, session, profiles) {
   const payment = transfer.medios_pago?.medio ?? "Sin medio";
   const pending = payment === "Pendiente";
 
@@ -82,11 +80,11 @@ function cardMarkup(transfer, session) {
           <dt>Kilómetro/lugar de llegada</dt>
           <dd>${escapeHtml(transfer.km_llegada)}</dd>
           <dt>Creado por</dt>
-          <dd>${escapeHtml(auditActor(transfer.creado_por, session))}</dd>
+          <dd>${escapeHtml(auditActorLabel(transfer.creado_por, profiles, session))}</dd>
           <dt>Fecha de creación</dt>
           <dd>${escapeHtml(formatDateTime(transfer.creado_en))}</dd>
           <dt>Modificado por</dt>
-          <dd>${escapeHtml(auditActor(transfer.modificado_por, session))}</dd>
+          <dd>${escapeHtml(auditActorLabel(transfer.modificado_por, profiles, session))}</dd>
           <dt>Fecha de modificación</dt>
           <dd>${escapeHtml(formatDateTime(transfer.modificado_en))}</dd>
         </dl>
@@ -194,6 +192,8 @@ export async function renderTransfers(
   }
 
   let transfers = [];
+  let profiles = new Map();
+  let profileLoadWarning = "";
 
   function drawList() {
     const query = search.value.trim().toLocaleLowerCase("es-UY");
@@ -243,9 +243,14 @@ export async function renderTransfers(
     });
 
     status.classList.remove("transfers__status--error");
-    status.textContent = `${filtered.length} ${filtered.length === 1 ? "traslado" : "traslados"}`;
+    status.textContent = [
+      `${filtered.length} ${filtered.length === 1 ? "traslado" : "traslados"}`,
+      profileLoadWarning,
+    ]
+      .filter(Boolean)
+      .join(" · ");
     list.innerHTML = filtered.length
-      ? filtered.map((transfer) => cardMarkup(transfer, session)).join("")
+      ? filtered.map((transfer) => cardMarkup(transfer, session, profiles)).join("")
       : '<p class="transfer-list__empty">No hay traslados que coincidan con la búsqueda.</p>';
   }
 
@@ -266,6 +271,16 @@ export async function renderTransfers(
 
     container.querySelector("#new-transfer").disabled = false;
     transfers = data;
+    const profileResult = await getProfilesByIds(
+      transfers.flatMap((transfer) => [
+        transfer.creado_por,
+        transfer.modificado_por,
+      ]),
+    );
+    profiles = profileResult.data;
+    profileLoadWarning = profileResult.error
+      ? `No se pudieron cargar los nombres de auditoría: ${profileResult.error.message}`
+      : "";
     drawList();
     return true;
   }
@@ -336,9 +351,9 @@ export async function renderTransfers(
               ? `
                 <section class="transfer-audit" aria-label="Auditoría">
                   <h3>Auditoría</h3>
-                  <p>Creado por: ${escapeHtml(auditActor(transfer.creado_por, session))}</p>
+                  <p>Creado por: ${escapeHtml(auditActorLabel(transfer.creado_por, profiles, session))}</p>
                   <p>Fecha de creación: ${escapeHtml(formatDateTime(transfer.creado_en))}</p>
-                  <p>Modificado por: ${escapeHtml(auditActor(transfer.modificado_por, session))}</p>
+                  <p>Modificado por: ${escapeHtml(auditActorLabel(transfer.modificado_por, profiles, session))}</p>
                   <p>Fecha de modificación: ${escapeHtml(formatDateTime(transfer.modificado_en))}</p>
                 </section>
               `

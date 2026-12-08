@@ -134,6 +134,14 @@ h1 {
   padding-bottom: 82px;
 }
 
+.profile-sync-warning {
+  margin: 0;
+  padding: 10px 20px;
+  background: #fff4e5;
+  color: #7a4b00;
+  font-size: 0.875rem;
+}
+
 .app-header {
   position: sticky;
   top: 0;

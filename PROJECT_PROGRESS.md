@@ -404,3 +404,16 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 
 - `npm run build` finalizó correctamente.
 - Se verificó que `dist/` contiene el manifiesto, el Service Worker, los iconos y los recursos visuales utilizados por la PWA.
+
+## Sesión: 08/12/2026 - Nombres en auditoría
+
+### Avances realizados
+
+- Se agregó la tabla `profiles`, que solo expone el nombre visible y está vinculada al usuario de Supabase Auth.
+- Cada usuario sincroniza su propio perfil al autenticarse; RLS permite leer perfiles solo a usuarios autenticados y restringe las escrituras al dueño del perfil.
+- El Historial y las auditorías de Traslados y Combustible ahora muestran nombres de perfil en vez de UUID abreviados.
+- Se agregó la migración `20261208000400_add_user_profiles.sql` y se actualizó `BaseDeDatos.sql` y la documentación.
+
+### Pendientes
+
+- Aplicar la nueva migración en el SQL Editor del proyecto Supabase existente y verificar los nombres con las cuentas reales.

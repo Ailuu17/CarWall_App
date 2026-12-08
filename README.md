@@ -82,9 +82,15 @@ Para habilitar los indicadores del Dashboard en proyectos existentes, aplicar
 `supabase/migrations/20261208000300_add_dashboard_metrics.sql` desde el SQL
 Editor. La función suma únicamente registros activos del mes en curso,
 respetando RLS; los ingresos incluyen también los traslados pendientes.
+Para mostrar nombres en lugar de UUID abreviados en la auditoría, aplicar
+`supabase/migrations/20261208000400_add_user_profiles.sql` desde el SQL Editor.
+Cada inicio de sesión sincroniza el nombre visible del usuario en `profiles`;
+los usuarios autenticados pueden leer los nombres, pero cada uno solo puede
+crear o modificar su propio perfil según RLS. El perfil expone únicamente el
+nombre visible, no el correo ni datos directos de `auth.users`.
 
 Para instalaciones nuevas, `BaseDeDatos.sql` incluye el esquema, las políticas
-RLS y la función de indicadores.
+RLS y la función de indicadores, incluidos los perfiles.
 
 ## Instalación
 

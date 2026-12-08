@@ -1,4 +1,8 @@
 import { getHistoryEvents } from "../../services/history.js";
+import {
+  auditActorLabel,
+  getProfilesByIds,
+} from "../../services/profiles.js";
 
 const dateTimeFormatter = new Intl.DateTimeFormat("es-UY", {
   day: "2-digit",
@@ -51,14 +55,6 @@ function formatDateTime(value) {
   return value ? dateTimeFormatter.format(new Date(value)) : "Fecha no disponible";
 }
 
-function actorLabel(userId, session) {
-  if (!userId) return "Usuario no disponible";
-  if (userId === session.user.id) {
-    return session.user.email || "Usuario actual";
-  }
-  return `Usuario ${userId.slice(0, 8)}`;
-}
-
 function eventDescription(event) {
   if (event.type === "transfer") {
     return {
@@ -80,7 +76,7 @@ function eventDescription(event) {
   };
 }
 
-function eventMarkup(event, session) {
+function eventMarkup(event, session, profiles) {
   const description = eventDescription(event);
 
   return `
@@ -94,7 +90,7 @@ function eventMarkup(event, session) {
       </div>
       <p class="history-event__detail">${escapeHtml(description.detail)}</p>
       <div class="history-event__meta">
-        <span>${escapeHtml(actorLabel(event.actorId, session))}</span>
+        <span>${escapeHtml(auditActorLabel(event.actorId, profiles, session))}</span>
         <time datetime="${escapeHtml(event.occurredAt)}">${escapeHtml(formatDateTime(event.occurredAt))}</time>
       </div>
     </article>
@@ -113,16 +109,19 @@ function filteredEvents(events, filters) {
   });
 }
 
-function renderActorOptions(events, session) {
+function renderActorOptions(events, session, profiles) {
   const actors = [...new Set(events.map((event) => event.actorId).filter(Boolean))]
     .sort((left, right) =>
-      actorLabel(left, session).localeCompare(actorLabel(right, session), "es"),
+      auditActorLabel(left, profiles, session).localeCompare(
+        auditActorLabel(right, profiles, session),
+        "es",
+      ),
     );
 
   return actors
     .map(
       (actorId) =>
-        `<option value="${escapeHtml(actorId)}">${escapeHtml(actorLabel(actorId, session))}</option>`,
+        `<option value="${escapeHtml(actorId)}">${escapeHtml(auditActorLabel(actorId, profiles, session))}</option>`,
     )
     .join("");
 }
@@ -183,7 +182,16 @@ export async function renderHistory(container, session) {
     return;
   }
 
-  filters.actor.insertAdjacentHTML("beforeend", renderActorOptions(events, session));
+  const { data: profiles, error: profilesError } = await getProfilesByIds(
+    events.map((event) => event.actorId),
+  );
+  const profileWarning = profilesError
+    ? ` No se pudieron cargar los nombres de auditoría: ${profilesError.message}`
+    : "";
+  filters.actor.insertAdjacentHTML(
+    "beforeend",
+    renderActorOptions(events, session, profiles),
+  );
 
   function updateList() {
     const visibleEvents = filteredEvents(events, {
@@ -194,9 +202,9 @@ export async function renderHistory(container, session) {
     });
 
     list.innerHTML = visibleEvents.length
-      ? visibleEvents.map((event) => eventMarkup(event, session)).join("")
+      ? visibleEvents.map((event) => eventMarkup(event, session, profiles)).join("")
       : '<p class="history-list__empty">No hay eventos que coincidan con los filtros.</p>';
-    status.textContent = `${visibleEvents.length} ${visibleEvents.length === 1 ? "evento" : "eventos"}`;
+    status.textContent = `${visibleEvents.length} ${visibleEvents.length === 1 ? "evento" : "eventos"}${profileWarning}`;
   }
 
   Object.values(filters).forEach((filter) => {
