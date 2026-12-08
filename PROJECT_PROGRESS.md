@@ -107,8 +107,6 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 
 - No se detectaron problemas.
 
-
-
 ## Sesión: 07/12/2026
 
 ### Resumen técnico
@@ -199,6 +197,38 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 
 - Desarrollar las pantallas y componentes visuales directamente en CSS.
 - Conectar el frontend con Supabase.
+
+### Problemas detectados
+
+- No se detectaron problemas.
+
+## Sesión: 08/12/2026
+
+### Resumen técnico
+
+- Se preparó una estructura mínima de HTML, CSS y JavaScript con Vite.
+- Se documentó cómo instalar dependencias, iniciar el servidor local y generar y previsualizar la versión de producción.
+
+### Avances realizados
+
+- Se añadió `package.json` con Vite como dependencia de desarrollo y los scripts `dev`, `build` y `preview`.
+- Se creó `index.html` como entrada de la aplicación.
+- Se creó `src/js/main.js` con una interacción sencilla para comprobar que JavaScript está funcionando.
+- Se creó `src/css/main.css` con estilos iniciales adaptables a pantallas pequeñas.
+- Se actualizó `.gitignore` para excluir `node_modules/` y `dist/`.
+- Se actualizó `README.md` con los requisitos y comandos de instalación y ejecución.
+- Se observó el servidor de desarrollo de Vite 6.4.6 disponible en `http://localhost:5173/`.
+- Se ejecutó `npm run build`; se generaron `dist/index.html` y los archivos optimizados de CSS y JavaScript en `dist/assets/`.
+- Se comprobó que la versión compilada funciona al previsualizarla con `npm run preview`.
+
+### Decisiones tomadas
+
+- Mantener la entrada HTML en la raíz y conservar la estructura existente de carpetas `src/css/` y `src/js/`.
+- Usar `npm run dev` para desarrollo, `npm run build` para generar los archivos optimizados en `dist/` y `npm run preview` para probar esa compilación localmente.
+
+### Pendientes
+
+- Continuar la implementación de las pantallas y la conexión con Supabase.
 
 ### Problemas detectados
 

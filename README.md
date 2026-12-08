@@ -15,13 +15,16 @@ Sistema de gestión para una empresa de auxilio y traslado de vehículos y maqui
 
 ## Estructura del proyecto
 
-La estructura inicial separa la interfaz, la lógica de la aplicación y los recursos de Supabase sin agregar un framework ni herramientas de compilación:
+La estructura inicial separa la interfaz, la lógica de la aplicación y los recursos de Supabase. Vite sirve el HTML durante el desarrollo y prepara los archivos optimizados para producción:
 
 ```text
 CarWall_App/
 ├── Assets/                 # Recursos de marca existentes
+├── index.html              # Entrada HTML de Vite
+├── package.json            # Scripts y dependencias
 ├── src/
-│   ├── css/                # Estilos
+│   ├── css/
+│   │   └── main.css        # Estilos principales
 │   └── js/
 │       ├── components/     # Componentes reutilizables de interfaz
 │       ├── config/         # Configuración e inicialización de servicios
@@ -32,14 +35,15 @@ CarWall_App/
 │       │   ├── historial/
 │       │   └── traslados/
 │       ├── services/       # Acceso a Supabase y operaciones de datos
-│       └── utils/          # Funciones auxiliares compartidas
+│       ├── utils/          # Funciones auxiliares compartidas
+│       └── main.js         # Entrada JavaScript
 ├── supabase/
 │   └── migrations/         # Cambios futuros del esquema de base de datos
 ├── PROJECT_CONTEXT.md
 └── PROJECT_PROGRESS.md
 ```
 
-Las carpetas de `src/` y `supabase/migrations/` son el esqueleto inicial; sus archivos se agregarán al implementar cada parte. La entrada HTML, el manifiesto y el service worker de la PWA se incorporarán en la raíz cuando comience esa implementación. El archivo SQL actual de la base de datos y los recursos existentes se mantienen en su ubicación actual por ahora.
+Las carpetas de `src/` y `supabase/migrations/` son el esqueleto inicial; sus archivos se agregarán al implementar cada parte. El archivo SQL actual de la base de datos y los recursos existentes se mantienen en su ubicación actual por ahora.
 
 ## Funcionalidades actuales
 
@@ -50,10 +54,13 @@ Las carpetas de `src/` y `supabase/migrations/` son el esqueleto inicial; sus ar
 
 ## Instalación
 
-1. Clonar el repositorio.
-2. Configurar las variables de entorno de Supabase.
-3. Abrir el proyecto en VS Code.
-4. Ejecutar el servidor local.
+Requisitos: Node.js 18 o superior.
+
+1. Instalar las dependencias con `npm install`.
+2. Iniciar el servidor local con `npm run dev`.
+3. Abrir en el navegador la URL que muestra Vite (por defecto, `http://localhost:5173`).
+
+Para generar la versión de producción, ejecutar `npm run build`. El resultado se guarda en `dist/`; `npm run preview` permite revisarlo localmente.
 
 ## Usuarios
 
