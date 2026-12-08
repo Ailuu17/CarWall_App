@@ -27,25 +27,6 @@ ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.profiles FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.profiles TO authenticated;
 
-CREATE POLICY "Usuarios autenticados pueden ver perfiles"
-ON public.profiles
-FOR SELECT
-TO authenticated
-USING (true);
-
-CREATE POLICY "Usuarios pueden crear su propio perfil"
-ON public.profiles
-FOR INSERT
-TO authenticated
-WITH CHECK (auth.uid() = id);
-
-CREATE POLICY "Usuarios pueden modificar su propio perfil"
-ON public.profiles
-FOR UPDATE
-TO authenticated
-USING (auth.uid() = id)
-WITH CHECK (auth.uid() = id);
-
 -- Activa capa de seguridad que permite decidir qué filas puede ver o modificar cada usuario. 
 -- Usuario autenticado → puede acceder. Usuario no autenticado → no puede acceder. Todos los autenticados tienen = permisos
 ALTER TABLE medios_pago ENABLE ROW LEVEL SECURITY;
@@ -126,6 +107,10 @@ CHECK (precio >= 0);
 -- Usuario autenticado → puede acceder. Usuario no autenticado → no puede acceder. Todos los autenticados tienen = permisos
 ALTER TABLE combustible ENABLE ROW LEVEL SECURITY;
 
+
+---
+
+
 -- PERMISOS (RLS): Póliticas de seguridad básicas (permisos): dos usuarios que ven todo. Son necesarias pro el RLS 
 -- Usuario autenticado → puede acceder. Usuario no autenticado → no puede acceder.
 -- Traslados 
@@ -190,6 +175,30 @@ ON public.medios_pago
 FOR SELECT
 TO authenticated
 USING (true);
+
+-- Perfiles
+CREATE POLICY "Usuarios autenticados pueden ver perfiles"
+ON public.profiles
+FOR SELECT
+TO authenticated
+USING (true);
+
+CREATE POLICY "Usuarios pueden crear su propio perfil"
+ON public.profiles
+FOR INSERT
+TO authenticated
+WITH CHECK (auth.uid() = id);
+
+CREATE POLICY "Usuarios pueden modificar su propio perfil"
+ON public.profiles
+FOR UPDATE
+TO authenticated
+USING (auth.uid() = id)
+WITH CHECK (auth.uid() = id);
+
+
+---
+
 
 -- Consultas para obtener métricas del dashboard
 CREATE OR REPLACE FUNCTION public.get_dashboard_metrics(
