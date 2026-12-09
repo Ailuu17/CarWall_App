@@ -52,10 +52,7 @@ CREATE TABLE traslados (
     archivado BOOLEAN NOT NULL DEFAULT FALSE
 );
 
--- Migración para agregar la columna "archivado" y crear un índice para optimizar las consultas de traslados activos (no archivados).
-ALTER TABLE public.traslados
-ADD COLUMN IF NOT EXISTS archivado BOOLEAN NOT NULL DEFAULT FALSE;
-
+-- Índice para optimizar las consultas de traslados activos (no archivados).
 CREATE INDEX IF NOT EXISTS idx_traslados_activos_fecha
 ON public.traslados (fecha DESC)
 WHERE archivado = FALSE;

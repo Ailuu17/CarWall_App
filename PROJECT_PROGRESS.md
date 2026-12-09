@@ -417,3 +417,28 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 ### Pendientes
 
 - Aplicar la nueva migración en el SQL Editor del proyecto Supabase existente y verificar los nombres con las cuentas reales.
+
+
+## Sesión: 08/12/2026 - Corrección de bugs críticos (Punto 1 de POR_REVISAR.md)
+
+### Avances realizados
+
+- Se corrigió el acceso rápido "Nuevo traslado" en `src/js/pages/traslados/transfers.js` moviendo la apertura automática del formulario al final de `renderTransfers`, fuera del evento de archivado.
+- Se limpió el `ALTER TABLE public.traslados ADD COLUMN IF NOT EXISTS archivado` redundante en `supabase/BaseDeDatos.sql` y se verificó que la política RLS de `medios_pago` no estaba duplicada.
+- Se actualizó `CONFIG_SUPABASE.md` para usar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con placeholders apuntando a `.env` y `.env.example`, sin exponer credenciales reales en la documentación.
+- Se resolvió el límite silencioso de 1000 filas en `getTransfers()` (`src/js/services/transfers.js`) y `getFuelEntries()` (`src/js/services/fuel.js`) mediante paginación automática en bloques de 1000 con `.range()` y desempate por `id`.
+- Se corrigió `supabase.auth.onAuthStateChange` y `renderAuthenticatedSession` en `src/js/main.js` para ignorar `TOKEN_REFRESHED` y evitar renders duplicados entre `initialize()`, `login()` y `INITIAL_SESSION`/`SIGNED_IN`.
+- Se marcaron los 5 ítems de la sección 1 como resueltos en `POR_REVISAR.md`.
+
+### Decisiones tomadas
+
+- Mantener por ahora la paginación automática en cliente por bloques de 1000 filas en Traslados y Combustible (igual que en Historial), dejando la paginación y el filtrado en servidor para cuando crezca el volumen de registros.
+- Controlar la sesión renderizada mediante `renderedUserId` y filtrar eventos de autenticación en `src/js/main.js` para impedir pérdida de formularios en curso ante renovaciones de token.
+
+### Pendientes
+
+- Continuar con el Punto 2 de `POR_REVISAR.md` (inconsistencias entre documentación, diseño y código).
+
+### Validación
+
+- `npm.cmd run build` finalizó correctamente (`✓ built in 701ms`).

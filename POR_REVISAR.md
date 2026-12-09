@@ -9,18 +9,18 @@
 
 ## 1. Bugs e inconsistencias críticas (Prioridad alta)
 
-- [ ] **Corregir acceso rápido "Nuevo traslado" en `src/js/pages/traslados/transfers.js`**
+- [x] **Corregir acceso rápido "Nuevo traslado" en `src/js/pages/traslados/transfers.js`**
   - Mover `if (createTransferOnLoad && loaded) openForm();` fuera del listener de clic del botón `archive` (líneas 434-435) hacia el final de `renderTransfers` (junto a `await refreshTransfers()` en la línea 439), igual que en `src/js/pages/combustible/fuel.js`.
-- [ ] **Evitar reset de pantalla y doble render en `onAuthStateChange` (`src/js/main.js`)**
-  - Revisar `supabase.auth.onAuthStateChange` (líneas 330-338) para que `TOKEN_REFRESHED` no vuelva a renderizar el Dashboard (evita sacar al chofer de un formulario en curso) y para no duplicar la carga inicial entre `initialize()` e `INITIAL_SESSION`.
-- [ ] **Corregir política RLS duplicada y SQL redundante en `supabase/BaseDeDatos.sql`**
-  - Eliminar la segunda definición de `"Usuarios autenticados pueden ver medios de pago"` (líneas 173-177, duplicada respecto a líneas 123-127) para evitar error al recrear la base desde cero.
+- [x] **Evitar reset de pantalla y doble render en `onAuthStateChange` (`src/js/main.js`)**
+  - Filtrado por eventos (`SIGNED_OUT`, `INITIAL_SESSION`, `SIGNED_IN`) ignorando `TOKEN_REFRESHED` y control con `renderedUserId` para evitar doble render con `initialize()` / `login()`.
+- [x] **Corregir política RLS duplicada y SQL redundante en `supabase/BaseDeDatos.sql`**
+  - Verificar `"Usuarios autenticados pueden ver medios de pago"` (ya aparecía una sola vez en líneas 167-171).
   - Limpiar el `ALTER TABLE public.traslados ADD COLUMN IF NOT EXISTS archivado` redundante (líneas 56-57) dado que `CREATE TABLE traslados` ya incluye `archivado` (línea 52).
-- [ ] **Corregir `CONFIG_SUPABASE.md` y evitar exponer credenciales en docs**
+- [x] **Corregir `CONFIG_SUPABASE.md` y evitar exponer credenciales en docs**
   - Unificar nombres de variables a `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (actualmente dice `SUPABASE_URL` y `SUPABASE_ANON_KEY`, incompatibles con Vite y distintos a `.env.example`).
   - Quitar la URL y clave reales de `CONFIG_SUPABASE.md` (dejar solo placeholders o instrucciones apuntando a `.env`).
-- [ ] **Resolver el límite silencioso de 1000 filas en Traslados y Combustible**
-  - Paginar o filtrar en servidor en `getTransfers()` (`src/js/services/transfers.js`) y `getFuelEntries()` (`src/js/services/fuel.js`), tal como ya se implementó en `src/js/services/history.js`.
+- [x] **Resolver el límite silencioso de 1000 filas en Traslados y Combustible**
+  - Paginado por bloques de 1000 filas en cliente (`.range()`) en `getTransfers()` (`src/js/services/transfers.js`) y `getFuelEntries()` (`src/js/services/fuel.js`), igual que en `src/js/services/history.js`. (Queda como mejora futura pasar a paginación/filtrado en servidor cuando crezca el volumen).
 
 ---
 

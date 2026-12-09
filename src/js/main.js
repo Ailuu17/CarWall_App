@@ -210,8 +210,16 @@ function renderApp(
   }
 }
 
+let renderedUserId = null;
+
 async function renderAuthenticatedSession(session) {
+  const userId = session?.user?.id ?? null;
+  if (!userId || renderedUserId === userId) return;
+
+  renderedUserId = userId;
   const { error } = await syncAuthenticatedProfile(session.user);
+  if (renderedUserId !== userId) return;
+
   renderApp(session, "dashboard", false, false, error?.message ?? null);
 }
 
@@ -329,8 +337,12 @@ function initializePwa() {
 
 supabase.auth.onAuthStateChange((event, session) => {
   if (event === "SIGNED_OUT") {
+    renderedUserId = null;
     renderLogin(app, login);
-  } else if (session) {
+  } else if (
+    (event === "INITIAL_SESSION" || event === "SIGNED_IN") &&
+    session
+  ) {
     window.setTimeout(() => {
       void renderAuthenticatedSession(session);
     }, 0);

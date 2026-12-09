@@ -431,10 +431,10 @@ export async function renderTransfers(
         return;
       }
 
-      const loaded = await refreshTransfers();
-      if (createTransferOnLoad && loaded) openForm();
+      await refreshTransfers();
     }
   });
 
-  await refreshTransfers();
+  const loaded = await refreshTransfers();
+  if (createTransferOnLoad && loaded) openForm();
 }
