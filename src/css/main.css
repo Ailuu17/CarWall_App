@@ -216,11 +216,100 @@ h1 {
   padding: 24px 16px;
 }
 
+.dashboard__header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
 .dashboard__greeting {
-  margin: 0 0 20px;
+  margin: 0;
   color: var(--carwall-blue);
   font-size: 1.5rem;
   font-weight: 800;
+}
+
+.dashboard__edit-name {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #d7dfe8;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--carwall-blue);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dashboard__name-form {
+  margin: 0 0 18px;
+  padding: 14px;
+  border: 1px solid #e2e7ed;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 4px 14px rgb(29 52 85 / 6%);
+}
+
+.dashboard__name-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #52616b;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.dashboard__name-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dashboard__name-controls input {
+  flex: 1 1 180px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #cfd8e3;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.9375rem;
+}
+
+.dashboard__name-save,
+.dashboard__name-cancel {
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dashboard__name-save {
+  border: 0;
+  background: var(--carwall-blue);
+  color: #fff;
+}
+
+.dashboard__name-cancel {
+  border: 1px solid #cfd8e3;
+  background: #fff;
+  color: #52616b;
+}
+
+.dashboard__name-status {
+  min-height: 1.25em;
+  margin: 8px 0 0;
+  color: #52616b;
+  font-size: 0.8125rem;
+}
+
+.dashboard__name-status--error {
+  color: var(--error);
 }
 
 .quick-actions {
@@ -328,8 +417,11 @@ h1 {
   cursor: pointer;
 }
 
-.bottom-nav__item:first-child {
-  font-size: 1.1rem;
+.bottom-nav__icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+  flex-shrink: 0;
 }
 
 .bottom-nav__item--active {

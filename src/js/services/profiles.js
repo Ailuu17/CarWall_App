@@ -1,19 +1,51 @@
 import { supabase } from "../config/supabase.js";
 
 export async function syncAuthenticatedProfile(user) {
+  const { data: existingProfile, error: selectError } = await supabase
+    .from("profiles")
+    .select("id, display_name")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (selectError) {
+    return { data: null, error: selectError };
+  }
+
+  if (existingProfile?.display_name) {
+    return { data: existingProfile, error: null };
+  }
+
   const metadata = user.user_metadata ?? {};
   const fullName =
     typeof metadata.full_name === "string" ? metadata.full_name.trim() : "";
   const name = typeof metadata.name === "string" ? metadata.name.trim() : "";
-  const displayName =
-    fullName ||
-    name ||
-    user.email?.split("@")[0] ||
-    "Usuario";
+  const emailName = user.email?.split("@")[0]?.trim() || "";
+  const fallbackName = emailName
+    ? emailName.charAt(0).toUpperCase() + emailName.slice(1)
+    : "Usuario";
+  const displayName = fullName || name || fallbackName;
 
   return supabase
     .from("profiles")
-    .upsert({ id: user.id, display_name: displayName }, { onConflict: "id" });
+    .upsert({ id: user.id, display_name: displayName }, { onConflict: "id" })
+    .select("id, display_name")
+    .single();
+}
+
+export async function updateProfileDisplayName(userId, displayName) {
+  const normalizedName = typeof displayName === "string" ? displayName.trim() : "";
+  if (!normalizedName) {
+    return {
+      data: null,
+      error: { message: "El nombre visible no puede estar vacío." },
+    };
+  }
+
+  return supabase
+    .from("profiles")
+    .upsert({ id: userId, display_name: normalizedName }, { onConflict: "id" })
+    .select("id, display_name")
+    .single();
 }
 
 export async function getProfilesByIds(userIds) {

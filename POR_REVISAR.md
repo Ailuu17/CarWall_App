@@ -26,18 +26,18 @@
 
 ## 2. Inconsistencias entre documentación, diseño y código
 
-- [ ] **Actualizar paleta de colores en `PROJECT_CONTEXT.md`**
-  - Alinear `#123B67` / `#F28C28` con `#1d3455` / `#c46f38` usados en `Diseño_pantallas.md`, `PROJECT_PROGRESS.md` y `src/css/main.css`.
-- [ ] **Revisar contradicción documental sobre cálculo de rendimiento km/L**
-  - Dejar consistente entre `PROJECT_CONTEXT.md` y `PROJECT_PROGRESS.md` (sesión 07/12 vs 08/12) si queda diferido o previsto.
-- [ ] **Mejorar iconos de navegación inferior y corregir tamaño desigual en `Inicio`**
-  - Reemplazar los símbolos Unicode (`⌂`, `▰`, `◉`, `≡`) en `src/js/main.js` (líneas 153-166) por iconos claros e intuitivos (SVG o iconos acordes a `Diseño_pantallas.md`).
-  - Corregir `.bottom-nav__item:first-child { font-size: 1.1rem; }` en `src/css/main.css` (líneas 331-333) para que no agrande el texto `"Inicio"` respecto a los demás botones.
-- [ ] **Sincronizar el saludo del Dashboard con la tabla `profiles`**
-  - Leer/mostrar `display_name` desde `profiles` en `renderDashboardContent` (`src/js/main.js`) y evaluar si hace falta permitir editar el nombre visible cuando la cuenta no tiene `user_metadata.full_name`.
-- [ ] **Limpiar archivos duplicados o residuales**
-  - Revisar duplicación de logos entre `assets/` y `public/assets/` (`logo_circular.png`, `logo_cuadrado.jpg`, `logo_sin_fondo.png`).
-  - Eliminar `Vite.txt` de la raíz si fue solo un registro temporal de salida de consola.
+- [x] **Actualizar paleta de colores en `PROJECT_CONTEXT.md`**
+  - Alinear `#123B67` / `#F28C28` con `#1d3455` / `#c46f38` usados en `Diseño_pantallas.md`, `PROJECT_PROGRESS.md` y `src/css/main.css` (corregido typo `#1d34557` → `#1d3455`).
+- [x] **Revisar contradicción documental sobre cálculo de rendimiento km/L**
+  - Aclarado como observación en `PROJECT_PROGRESS.md` (sesión 07/12) que el cálculo automático fue una evaluación inicial descartada para esta versión (consistente con `PROJECT_CONTEXT.md` y la sesión 08/12).
+- [x] **Mejorar iconos de navegación inferior y corregir tamaño desigual en `Inicio`**
+  - Reemplazados los símbolos Unicode (`⌂`, `▰`, `◉`, `≡`) en `src/js/main.js` por iconos SVG inline uniformes.
+  - Eliminada la regla `.bottom-nav__item:first-child { font-size: 1.1rem; }` en `src/css/main.css` para igualar el tamaño del texto `"Inicio"` con los demás botones.
+- [x] **Sincronizar el saludo del Dashboard con la tabla `profiles`**
+  - Leído/mostrado `display_name` desde `profiles` en `renderDashboardContent` (`src/js/main.js`), evitando que `syncAuthenticatedProfile` (`src/js/services/profiles.js`) sobrescriba nombres existentes, y agregada edición inline de nombre visible desde el Dashboard (Opción B).
+- [x] **Limpiar archivos duplicados o residuales**
+  - Eliminados los 3 logos duplicados de `assets/` (`logo_circular.png`, `logo_cuadrado.jpg`, `logo_sin_fondo.png`), conservando los de `public/assets/` y los demás recursos de marca en `assets/`.
+  - Eliminado `Vite.txt` de la raíz.
 
 ---
 

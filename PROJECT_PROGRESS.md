@@ -176,7 +176,7 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 7. **Nueva Carga de Combustible**
    - Campos: fecha, kilometraje actual, precio, litros y kilómetros realizados.
    - "Kilómetros realizados" representa la distancia recorrida desde la última carga.
-   - Se prevé calcular y mostrar automáticamente el rendimiento en km/l.
+   - Inicialmente se evaluó calcular y mostrar automáticamente el rendimiento en km/l (observación: finalmente se descartó para esta versión y se mantuvo la regla inicial de no calcularlo hasta definir la fórmula).
 
 8. **Historial**
    - Será un historial global y compacto que mostrará usuario, acción realizada y fecha y hora.
@@ -190,7 +190,7 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 - Mantener la navegación inferior con Inicio, Traslados, Combustible e Historial.
 - Archivar los registros en lugar de eliminarlos físicamente.
 - Mantener como texto libre los campos de cliente, vehículo y las ubicaciones o kilómetros de carga y llegada.
-- Calcular automáticamente el rendimiento de combustible en km/l.
+- Se evaluó inicialmente calcular automáticamente el rendimiento de combustible en km/l (revertido luego en la sesión del 08/12/2026 para mantener la idea inicial de no calcularlo en esta versión).
 - Marcar como valor predefinido la fecha de hoy en los campos DATE
 
 ### Pendientes
@@ -442,3 +442,18 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 ### Validación
 
 - `npm.cmd run build` finalizó correctamente (`✓ built in 701ms`).
+
+## Sesión: 08/12/2026 - Revisión de inconsistencias (Punto 2 de POR_REVISAR.md)
+
+### Avances realizados
+
+- Se corrigió el typo `#1d34557` → `#1d3455` en `PROJECT_CONTEXT.md`.
+- Se reescribió como observación la referencia al cálculo de rendimiento km/L en la sesión del 07/12/2026 de `PROJECT_PROGRESS.md` para dejar claro que se mantuvo la regla inicial de no calcularlo en esta versión.
+- Se reemplazaron los símbolos Unicode de la barra de navegación inferior en `src/js/main.js` por iconos SVG inline uniformes y se eliminó `.bottom-nav__item:first-child { font-size: 1.1rem; }` en `src/css/main.css` para igualar el tamaño de `"Inicio"`.
+- Se sincronizó el saludo del Dashboard con `profiles.display_name` sin sobrescribir nombres personalizados al iniciar sesión (`src/js/services/profiles.js`) y se agregó edición inline del nombre visible en el Dashboard (`src/js/main.js`, `src/css/main.css`).
+- Se eliminaron `Vite.txt` y los tres logos duplicados en `assets/`, manteniendo los activos de la app en `public/assets/`.
+- Se marcaron los 5 ítems de la sección 2 como resueltos en `POR_REVISAR.md`.
+
+### Pendientes
+
+- Continuar con el Punto 3 de `POR_REVISAR.md` (faltantes funcionales y mejoras de UX móvil).

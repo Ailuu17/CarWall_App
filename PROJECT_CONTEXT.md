@@ -71,7 +71,7 @@ Inspirado en:
 
 ## **Paleta sugerida**
 
-Color principal: Azul oscuro (\#1d34557)
+Color principal: Azul oscuro (\#1d3455)
 
 Color secundario: Naranja seguridad (\#c46f38)
 
