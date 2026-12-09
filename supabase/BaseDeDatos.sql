@@ -120,12 +120,6 @@ FOR SELECT
 TO authenticated
 USING (true);
 
-CREATE POLICY "Usuarios autenticados pueden ver medios de pago"
-ON medios_pago
-FOR SELECT
-TO authenticated
-USING (true);
-
 CREATE POLICY "Usuarios autenticados pueden insertar traslados"
 ON traslados
 FOR INSERT
