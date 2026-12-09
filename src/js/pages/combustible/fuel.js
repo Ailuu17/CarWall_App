@@ -8,6 +8,7 @@ import {
   auditActorLabel,
   getProfilesByIds,
 } from "../../services/profiles.js";
+import { showConfirmDialog } from "../../components/dialog.js";
 
 const currencyFormatter = new Intl.NumberFormat("es-UY", {
   style: "currency",
@@ -100,7 +101,12 @@ function cardMarkup(entry, session, profiles) {
   `;
 }
 
-export async function renderFuel(container, session, createFuelOnLoad = false) {
+export async function renderFuel(container, session, options = {}) {
+  const {
+    createFuelOnLoad = false,
+    onFormOpen = null,
+    onFormClose = null,
+  } = typeof options === "boolean" ? { createFuelOnLoad: options } : options;
   const today = localDateValue();
   const currentMonth = today.slice(5, 7);
   const currentYear = today.slice(0, 4);
@@ -165,15 +171,21 @@ export async function renderFuel(container, session, createFuelOnLoad = false) {
         </label>
       </div>
 
-      <p class="fuel__status" id="fuel-status" role="status" aria-live="polite">
-        Cargando cargas...
-      </p>
+      <div class="status-row">
+        <p class="fuel__status" id="fuel-status" role="status" aria-live="polite">
+          Cargando cargas...
+        </p>
+        <button class="secondary-button retry-button" id="fuel-retry" type="button" hidden>
+          Reintentar
+        </button>
+      </div>
       <div class="fuel-list" id="fuel-list"></div>
       <div id="fuel-form-container"></div>
     </section>
   `;
 
   const status = container.querySelector("#fuel-status");
+  const retryButton = container.querySelector("#fuel-retry");
   const list = container.querySelector("#fuel-list");
   const formContainer = container.querySelector("#fuel-form-container");
   const search = container.querySelector("#fuel-search");
@@ -191,6 +203,7 @@ export async function renderFuel(container, session, createFuelOnLoad = false) {
     const month = monthFilter.value;
     const year = yearFilter.value;
     const query = search.value.trim().toLocaleLowerCase("es-UY");
+    const normalizedQuery = query.replace(/,/g, ".");
     const periodEntries = entries.filter((entry) => {
       const [entryYear, entryMonth] = entry.fecha_llenado.split("-");
       return (!month || entryMonth === month) && (!year || entryYear === year);
@@ -222,7 +235,11 @@ export async function renderFuel(container, session, createFuelOnLoad = false) {
       ]
         .join(" ")
         .toLocaleLowerCase("es-UY");
-      return !query || searchable.includes(query);
+      return (
+        !query ||
+        searchable.includes(query) ||
+        searchable.includes(normalizedQuery)
+      );
     });
 
     const field = sortField.value;
@@ -257,11 +274,15 @@ export async function renderFuel(container, session, createFuelOnLoad = false) {
 
   async function refreshEntries() {
     status.textContent = "Cargando cargas...";
+    status.classList.remove("fuel__status--error");
+    retryButton.hidden = true;
     const { data, error } = await getFuelEntries();
 
     if (error) {
       status.textContent = fuelErrorMessage(error);
       status.classList.add("fuel__status--error");
+      retryButton.hidden = false;
+      retryButton.onclick = () => refreshEntries();
       list.innerHTML = "";
       container.querySelector("#new-fuel").disabled = [
         "42703",
@@ -296,67 +317,91 @@ export async function renderFuel(container, session, createFuelOnLoad = false) {
     return true;
   }
 
-  function closeForm() {
-    formContainer.innerHTML = "";
-    container.querySelector("#new-fuel").hidden = false;
+  function latestFuelEntry() {
+    if (!entries.length) return null;
+    return [...entries].sort(
+      (first, second) =>
+        second.fecha_llenado.localeCompare(first.fecha_llenado) ||
+        Number(second.kilometros) - Number(first.kilometros),
+    )[0];
   }
 
   function openForm(entry = null) {
     const editing = Boolean(entry);
+    const latestEntry = !editing ? latestFuelEntry() : null;
     formContainer.innerHTML = `
-      <section class="fuel-form-card" aria-labelledby="fuel-form-title">
-        <div class="fuel-form-card__heading">
-          <h2 id="fuel-form-title">${editing ? "Editar carga" : "Nueva carga"}</h2>
-          <button class="icon-button" id="cancel-fuel" type="button">Cerrar</button>
-        </div>
-        <form class="fuel-form" id="fuel-form">
-          <label>
-            Fecha de llenado
-            <input name="fecha_llenado" type="date" required value="${escapeHtml(entry?.fecha_llenado ?? today)}" />
-          </label>
-          <label>
-            Kilometraje actual
-            <input name="kilometros" type="number" min="0" step="1" inputmode="numeric" required value="${escapeHtml(entry?.kilometros ?? "")}" />
-          </label>
-          <label>
-            Total pagado (UYU)
-            <input name="precio" type="number" min="0" step="0.01" inputmode="decimal" required value="${escapeHtml(entry?.precio ?? "")}" />
-          </label>
-          <label>
-            Litros
-            <input name="litros" type="number" min="0.01" step="0.01" inputmode="decimal" required value="${escapeHtml(entry?.litros ?? "")}" />
-          </label>
-          <label>
-            Kilómetros realizados desde la carga anterior
-            <input name="kilometros_realizados" type="number" min="0" step="1" inputmode="numeric" required value="${escapeHtml(entry?.kilometros_realizados ?? "")}" />
-          </label>
+      <dialog class="app-dialog app-dialog--form" id="fuel-dialog" aria-labelledby="fuel-form-title">
+        <section class="fuel-form-card">
+          <div class="fuel-form-card__heading">
+            <h1 id="fuel-form-title">${editing ? "Editar carga" : "Nueva carga"}</h1>
+            <button class="icon-button" id="cancel-fuel" type="button">Cerrar</button>
+          </div>
           ${
-            editing
-              ? `
-                <section class="fuel-audit" aria-label="Auditoría">
-                  <h3>Auditoría</h3>
-                  <p>Creado por: ${escapeHtml(auditActorLabel(entry.creado_por, profiles, session))}</p>
-                  <p>Fecha de creación: ${escapeHtml(formatDateTime(entry.creado_en))}</p>
-                  <p>Modificado por: ${escapeHtml(auditActorLabel(entry.modificado_por, profiles, session))}</p>
-                  <p>Fecha de modificación: ${escapeHtml(formatDateTime(entry.modificado_en))}</p>
-                </section>
-              `
+            latestEntry
+              ? `<p class="fuel-form__hint">Último kilometraje registrado: <strong>${numberFormatter.format(Number(latestEntry.kilometros))} km</strong> (${formatDate(latestEntry.fecha_llenado)})</p>`
               : ""
           }
-          <p class="fuel-form__status" id="fuel-form-status" role="alert"></p>
-          <button class="primary-button fuel-form__submit" type="submit">
-            ${editing ? "Guardar cambios" : "Guardar carga"}
-          </button>
-        </form>
-      </section>
+          <form class="fuel-form" id="fuel-form">
+            <label>
+              Fecha de llenado
+              <input name="fecha_llenado" type="date" required value="${escapeHtml(entry?.fecha_llenado ?? today)}" />
+            </label>
+            <label>
+              Kilometraje actual
+              <input name="kilometros" type="number" min="0" step="1" inputmode="numeric" required autofocus value="${escapeHtml(entry?.kilometros ?? "")}" />
+            </label>
+            <label>
+              Total pagado (UYU)
+              <input name="precio" type="number" min="0" step="0.01" inputmode="decimal" required value="${escapeHtml(entry?.precio ?? "")}" />
+            </label>
+            <label>
+              Litros
+              <input name="litros" type="number" min="0.01" step="0.01" inputmode="decimal" required value="${escapeHtml(entry?.litros ?? "")}" />
+            </label>
+            <label>
+              Kilómetros realizados desde la carga anterior
+              <input name="kilometros_realizados" type="number" min="0" step="1" inputmode="numeric" required value="${escapeHtml(entry?.kilometros_realizados ?? "")}" />
+            </label>
+            ${
+              editing
+                ? `
+                  <section class="fuel-audit" aria-label="Auditoría">
+                    <h3>Auditoría</h3>
+                    <p>Creado por: ${escapeHtml(auditActorLabel(entry.creado_por, profiles, session))}</p>
+                    <p>Fecha de creación: ${escapeHtml(formatDateTime(entry.creado_en))}</p>
+                    <p>Modificado por: ${escapeHtml(auditActorLabel(entry.modificado_por, profiles, session))}</p>
+                    <p>Fecha de modificación: ${escapeHtml(formatDateTime(entry.modificado_en))}</p>
+                  </section>
+                `
+                : ""
+            }
+            <p class="fuel-form__status" id="fuel-form-status" role="alert"></p>
+            <button class="primary-button fuel-form__submit" type="submit">
+              ${editing ? "Guardar cambios" : "Guardar carga"}
+            </button>
+          </form>
+        </section>
+      </dialog>
     `;
 
+    const dialog = formContainer.querySelector("#fuel-dialog");
+    const form = formContainer.querySelector("#fuel-form");
+    let closedByPopstate = false;
+
     container.querySelector("#new-fuel").hidden = true;
-    formContainer.scrollIntoView({ behavior: "smooth", block: "start" });
-    formContainer.querySelector("#cancel-fuel").addEventListener("click", closeForm);
-    formContainer.querySelector("#fuel-form").addEventListener("submit", async (event) => {
+    dialog.addEventListener("close", () => {
+      dialog.returnValue = "";
+      formContainer.innerHTML = "";
+      container.querySelector("#new-fuel").hidden = false;
+      onFormClose?.({ fromPopstate: closedByPopstate });
+    });
+
+    formContainer.querySelector("#cancel-fuel").addEventListener("click", () => {
+      dialog.close("cancel");
+    });
+
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const form = event.currentTarget;
       const submit = form.querySelector("[type='submit']");
       const formStatus = form.querySelector("#fuel-form-status");
       const values = Object.fromEntries(new FormData(form));
@@ -377,8 +422,14 @@ export async function renderFuel(container, session, createFuelOnLoad = false) {
         return;
       }
 
-      closeForm();
+      dialog.close("saved");
       await refreshEntries();
+    });
+
+    dialog.showModal();
+    onFormOpen?.(({ fromPopstate = false } = {}) => {
+      closedByPopstate = fromPopstate;
+      if (dialog.open) dialog.close("popstate");
     });
   }
 
@@ -400,10 +451,16 @@ export async function renderFuel(container, session, createFuelOnLoad = false) {
       return;
     }
 
-    if (
-      button.dataset.action === "archive" &&
-      window.confirm(`¿Archivar la carga del ${formatDate(entry.fecha_llenado)}?`)
-    ) {
+    if (button.dataset.action === "archive") {
+      const confirmed = await showConfirmDialog({
+        title: "Archivar carga de combustible",
+        message: `¿Archivar la carga del ${formatDate(entry.fecha_llenado)}?`,
+        confirmLabel: "Archivar",
+        cancelLabel: "Cancelar",
+        destructive: true,
+      });
+      if (!confirmed) return;
+
       button.disabled = true;
       const { error } = await archiveFuelEntry(entry.id, session.user.id);
 

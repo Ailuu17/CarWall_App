@@ -5,12 +5,14 @@ import { renderLogin } from "./pages/auth/login.js";
 import { renderFuel } from "./pages/combustible/fuel.js";
 import { renderHistory } from "./pages/historial/history.js";
 import { renderTransfers } from "./pages/traslados/transfers.js";
+import { showAlertDialog } from "./components/dialog.js";
 import {
   syncAuthenticatedProfile,
   updateProfileDisplayName,
 } from "./services/profiles.js";
 
 const app = document.querySelector("#app");
+const VALID_PAGES = new Set(["dashboard", "transfers", "fuel", "history"]);
 const currencyFormatter = new Intl.NumberFormat("es-UY", {
   style: "currency",
   currency: "UYU",
@@ -89,18 +91,28 @@ function renderDashboardContent(session, profileDisplayName = null) {
           <strong class="stat-card__value" id="dashboard-income">$—</strong>
           <span class="stat-card__note">Incluye traslados pendientes</span>
         </article>
-        <article class="stat-card stat-card--warning">
+        <button
+          class="stat-card stat-card--warning stat-card--interactive"
+          type="button"
+          data-page="transfers"
+          data-payment-filter="Pendiente"
+        >
           <span class="stat-card__label">Pendientes</span>
           <strong class="stat-card__value" id="dashboard-pending-count">—</strong>
-        </article>
+        </button>
         <article class="stat-card">
           <span class="stat-card__label">Combustible del mes</span>
           <strong class="stat-card__value" id="dashboard-fuel-expense">$—</strong>
         </article>
       </section>
-      <p class="dashboard__status" id="dashboard-status" role="status" aria-live="polite">
-        Cargando resumen...
-      </p>
+      <div class="dashboard__status-row">
+        <p class="dashboard__status" id="dashboard-status" role="status" aria-live="polite">
+          Cargando resumen...
+        </p>
+        <button class="secondary-button retry-button" id="dashboard-retry" type="button" hidden>
+          Reintentar
+        </button>
+      </div>
     </section>
   `;
 }
@@ -126,11 +138,17 @@ function currentMonthRange() {
 async function loadDashboardMetrics() {
   const dashboard = document.querySelector(".dashboard");
   const status = dashboard?.querySelector("#dashboard-status");
-  if (!status) return;
+  const retryButton = dashboard?.querySelector("#dashboard-retry");
+  if (!status || !retryButton) return;
   const transferCount = dashboard.querySelector("#dashboard-transfer-count");
   const income = dashboard.querySelector("#dashboard-income");
   const pendingCount = dashboard.querySelector("#dashboard-pending-count");
   const fuelExpense = dashboard.querySelector("#dashboard-fuel-expense");
+
+  status.textContent = "Cargando resumen...";
+  status.classList.remove("dashboard__status--error");
+  retryButton.hidden = true;
+  retryButton.onclick = () => loadDashboardMetrics();
 
   const { startDate, endDate } = currentMonthRange();
   const { data, error } = await getDashboardMetrics(startDate, endDate);
@@ -138,6 +156,7 @@ async function loadDashboardMetrics() {
   if (error) {
     status.textContent = `No se pudieron cargar los indicadores: ${error.message}`;
     status.classList.add("dashboard__status--error");
+    retryButton.hidden = false;
     return;
   }
 
@@ -148,13 +167,56 @@ async function loadDashboardMetrics() {
   status.textContent = "Resumen del mes actualizado.";
 }
 
+function parseHashPage() {
+  const page = window.location.hash.replace(/^#/, "").split("/")[0];
+  return VALID_PAGES.has(page) ? page : "dashboard";
+}
+
+function createFormHistoryHooks(page) {
+  return {
+    onFormOpen: (closeHandler) => {
+      activeFormCloseHandler = closeHandler;
+      const formHash = `#${page}/formulario`;
+      if (window.location.hash !== formHash) {
+        window.history.pushState({ page, form: true }, "", formHash);
+      }
+    },
+    onFormClose: ({ fromPopstate = false } = {}) => {
+      activeFormCloseHandler = null;
+      if (!fromPopstate && window.history.state?.form) {
+        window.history.back();
+      }
+    },
+  };
+}
+
+function navigateTo(page, options = {}, { replace = false } = {}) {
+  if (!currentSession) return;
+  const targetPage = VALID_PAGES.has(page) ? page : "dashboard";
+  const targetHash = `#${targetPage}`;
+
+  if (replace) {
+    window.history.replaceState({ page: targetPage }, "", targetHash);
+  } else if (window.location.hash !== targetHash) {
+    window.history.pushState({ page: targetPage }, "", targetHash);
+  }
+
+  renderApp(currentSession, targetPage, options, currentProfileSyncError);
+}
+
 function renderApp(
   session,
   page = "dashboard",
-  createTransfer = false,
-  createFuel = false,
+  options = {},
   profileSyncError = null,
 ) {
+  const {
+    createTransfer = false,
+    createFuel = false,
+    paymentFilter = "",
+  } = options;
+  activePage = page;
+  activeFormCloseHandler = null;
   const content =
     page === "transfers"
       ? '<main class="transfers-page" id="page-content"></main>'
@@ -229,30 +291,34 @@ function renderApp(
 
       if (error) {
         event.currentTarget.disabled = false;
-        window.alert(`No se pudo cerrar la sesión: ${error.message}`);
+        await showAlertDialog({
+          title: "No se pudo cerrar la sesión",
+          message: error.message,
+        });
       }
     });
 
   document.querySelectorAll("[data-page]").forEach((button) => {
     button.addEventListener("click", () => {
-      renderApp(
-        session,
-        button.dataset.page,
-        button.dataset.createTransfer === "true",
-        button.dataset.createFuel === "true",
-        profileSyncError,
-      );
+      navigateTo(button.dataset.page, {
+        createTransfer: button.dataset.createTransfer === "true",
+        createFuel: button.dataset.createFuel === "true",
+        paymentFilter: button.dataset.paymentFilter || "",
+      });
     });
   });
 
   if (page === "transfers") {
-    renderTransfers(
-      document.querySelector("#page-content"),
-      session,
-      createTransfer,
-    );
+    renderTransfers(document.querySelector("#page-content"), session, {
+      createTransferOnLoad: createTransfer,
+      paymentFilterName: paymentFilter,
+      ...createFormHistoryHooks("transfers"),
+    });
   } else if (page === "fuel") {
-    renderFuel(document.querySelector("#page-content"), session, createFuel);
+    renderFuel(document.querySelector("#page-content"), session, {
+      createFuelOnLoad: createFuel,
+      ...createFormHistoryHooks("fuel"),
+    });
   } else if (page === "history") {
     renderHistory(document.querySelector("#page-content"), session);
   } else {
@@ -263,6 +329,10 @@ function renderApp(
 
 let renderedUserId = null;
 let currentProfileDisplayName = null;
+let currentSession = null;
+let currentProfileSyncError = null;
+let activePage = "dashboard";
+let activeFormCloseHandler = null;
 
 function setupDashboardProfileEditor(session) {
   const editButton = document.querySelector("#edit-profile-name-button");
@@ -335,11 +405,13 @@ async function renderAuthenticatedSession(session) {
   if (!userId || renderedUserId === userId) return;
 
   renderedUserId = userId;
+  currentSession = session;
   const { data: profile, error } = await syncAuthenticatedProfile(session.user);
   if (renderedUserId !== userId) return;
 
   currentProfileDisplayName = profile?.display_name ?? null;
-  renderApp(session, "dashboard", false, false, error?.message ?? null);
+  currentProfileSyncError = error?.message ?? null;
+  navigateTo(parseHashPage(), {}, { replace: true });
 }
 
 async function login(credentials) {
@@ -359,7 +431,17 @@ async function login(credentials) {
   return { success: true };
 }
 
+function renderInitialLoading() {
+  app.innerHTML = `
+    <div class="app-loading" role="status" aria-live="polite">
+      <img class="app-loading__logo" src="/assets/logo_circular.png" alt="CarWall" />
+      <p>Verificando sesión...</p>
+    </div>
+  `;
+}
+
 async function initialize() {
+  renderInitialLoading();
   const {
     data: { session },
   } = await supabase.auth.getSession();
@@ -454,10 +536,30 @@ function initializePwa() {
   updateOnlineStatus();
 }
 
+window.addEventListener("popstate", () => {
+  if (!currentSession) return;
+
+  if (activeFormCloseHandler) {
+    const closeHandler = activeFormCloseHandler;
+    activeFormCloseHandler = null;
+    closeHandler({ fromPopstate: true });
+    return;
+  }
+
+  const nextPage = parseHashPage();
+  if (nextPage !== activePage) {
+    renderApp(currentSession, nextPage, {}, currentProfileSyncError);
+  }
+});
+
 supabase.auth.onAuthStateChange((event, session) => {
   if (event === "SIGNED_OUT") {
     renderedUserId = null;
+    currentSession = null;
     currentProfileDisplayName = null;
+    currentProfileSyncError = null;
+    activeFormCloseHandler = null;
+    window.history.replaceState(null, "", "#");
     renderLogin(app, login);
   } else if (
     (event === "INITIAL_SESSION" || event === "SIGNED_IN") &&

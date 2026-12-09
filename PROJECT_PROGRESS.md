@@ -457,3 +457,29 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 ### Pendientes
 
 - Continuar con el Punto 3 de `POR_REVISAR.md` (faltantes funcionales y mejoras de UX móvil).
+
+## Sesión: 08/12/2026 - Faltantes funcionales y mejoras de UX móvil (Punto 3 de POR_REVISAR.md)
+
+### Avances realizados
+
+- Se sincronizó la navegación entre vistas (`#dashboard`, `#transfers`, `#fuel`, `#history`) y la apertura/cierre de formularios (`#<vista>/formulario`) con `location.hash`, `history.pushState` y `popstate` en `src/js/main.js`, `src/js/pages/traslados/transfers.js` y `src/js/pages/combustible/fuel.js` para soportar el botón "Atrás" en Android sin salir de la PWA.
+- Se convirtió la tarjeta "Pendientes" del Dashboard (`src/js/main.js`, `src/css/main.css`) en un botón interactivo (`stat-card--interactive`) que navega a Traslados con el filtro de medio de pago preseleccionado en `"Pendiente"`.
+- Se incluyó el campo `archivado` en `getHistoryEvents()` (`src/js/services/history.js`) y se diferenció visualmente la etiqueta `"Archivado"` respecto a `"Modificado"` en `src/js/pages/historial/history.js` y `src/css/main.css`.
+- Se agregó un botón `"Reintentar"` en los estados de error de red de Dashboard, Traslados, Combustible e Historial.
+- Se agregó un estado visual de carga inicial (`.app-loading`) en `initialize()` (`src/js/main.js`) mientras resuelve `supabase.auth.getSession()`.
+- Se creó `src/js/components/dialog.js` con `showConfirmDialog` y `showAlertDialog` sobre `<dialog>` nativo (`showModal()`), reemplazando `window.confirm` y `window.alert` en `src/js/main.js`, Traslados y Combustible.
+- Se pasaron los formularios de Nuevo/Editar de Traslados y Combustible a modales `<dialog>`, se aplicó `.trim()` y validación de solo espacios (`aria-invalid` + foco) en `km_carga`, `km_llegada`, `cliente` y `vehiculo`, se normalizó el separador decimal (`,` → `.`) en las búsquedas de Combustible y se mostró la referencia del último kilometraje registrado al crear una carga.
+- Se marcaron los 6 ítems de la sección 3 como resueltos en `POR_REVISAR.md`.
+
+### Decisiones tomadas
+
+- Utilizar el elemento nativo `<dialog>` con `showModal()` tanto para formularios como para confirmaciones/avisos, aprovechando el soporte nativo de `Esc`, gesto de retroceso móvil, foco e inertización del fondo.
+- Mantener la navegación con `location.hash` + `history.pushState` para evitar conflictos de rutas en despliegues estáticos y PWA.
+
+### Pendientes
+
+- Continuar con el Punto 4 de `POR_REVISAR.md` (arquitectura, división de código y CSS).
+
+### Validación
+
+- `npm.cmd run build` finalizó correctamente (`✓ 58 modules transformed`, `✓ built in 870ms`).

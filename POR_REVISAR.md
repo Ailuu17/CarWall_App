@@ -43,22 +43,22 @@
 
 ## 3. Faltantes funcionales y mejoras de UX móvil
 
-- [ ] **Soportar navegación con botón "Atrás" en Android (`location.hash` / `history.pushState`)**
-  - Sincronizar la vista activa (y la apertura de formularios) con la URL/historial del navegador para que tocar "Atrás" en Android cierre el formulario o vuelva al Dashboard en lugar de salir de la PWA.
-- [ ] **Hacer clicable la tarjeta "Pendientes" del Dashboard**
-  - Al tocar la tarjeta de pagos pendientes en el Dashboard, navegar a Traslados con el filtro de medio de pago preseleccionado en `"Pendiente"`.
-- [ ] **Diferenciar registros archivados en el módulo Historial**
-  - Incluir `archivado` en la consulta de `getHistoryEvents()` (`src/js/services/history.js`) para etiquetar claramente `"Archivado"` (en lugar de mostrarlo igual que `"Modificado"`).
-- [ ] **Agregar botón "Reintentar" ante errores de red**
-  - Permitir recargar desde el mismo estado de error en Dashboard, Traslados, Combustible e Historial (muy útil en ruta con señal intermitente).
-- [ ] **Mostrar estado visual de carga inicial mientras se verifica la sesión**
-  - Evitar que `#app` quede en blanco mientras resuelve `supabase.auth.getSession()` en `initialize()` (`src/js/main.js`).
-- [ ] **Mejorar ubicación de formularios y validaciones de entrada**
-  - Evitar renderizar los formularios de Nuevo/Editar debajo de toda la lista (mostrar como vista dedicada, panel superior o modal para no mantener ni scrollear todo el listado en celular).
-  - Aplicar `.trim()` a campos de texto (`cliente`, `vehiculo`, `km_carga`, `km_llegada`) antes de guardar y validar que no queden solo espacios.
-  - Normalizar separador decimal en búsquedas numéricas de Combustible (ej. buscar `"70,5"` y encontrar `70.5`).
-  - Evaluar mostrar como referencia informativa el último kilometraje registrado al cargar combustible (para ayudar al chofer a calcular `kilometros_realizados` sin equivocarse).
-  - Reemplazar `window.confirm` / `window.alert` por confirmaciones/avisos integrados en la interfaz PWA.
+- [x] **Soportar navegación con botón "Atrás" en Android (`location.hash` / `history.pushState`)**
+  - Sincronizada la vista activa y la apertura/cierre de formularios con `location.hash` y `history.pushState` / `popstate` en `src/js/main.js`, `src/js/pages/traslados/transfers.js` y `src/js/pages/combustible/fuel.js`.
+- [x] **Hacer clicable la tarjeta "Pendientes" del Dashboard**
+  - Convertida en botón interactivo (`stat-card--interactive`) en `src/js/main.js` para navegar a Traslados con el filtro de medio de pago preseleccionado en `"Pendiente"`.
+- [x] **Diferenciar registros archivados en el módulo Historial**
+  - Incluido `archivado` en `getHistoryEvents()` (`src/js/services/history.js`) y etiquetado `"Archivado"` con estilo diferenciado en `src/js/pages/historial/history.js`.
+- [x] **Agregar botón "Reintentar" ante errores de red**
+  - Agregado botón `"Reintentar"` en los estados de error de Dashboard, Traslados, Combustible e Historial.
+- [x] **Mostrar estado visual de carga inicial mientras se verifica la sesión**
+  - Agregado estado visual `.app-loading` en `initialize()` (`src/js/main.js`) mientras resuelve `supabase.auth.getSession()`.
+- [x] **Mejorar ubicación de formularios y validaciones de entrada**
+  - Convertidos los formularios de Nuevo/Editar en modales nativos `<dialog>` (`showModal()`) en Traslados y Combustible.
+  - Aplicado `.trim()` y validación de solo espacios con `aria-invalid` y foco en `cliente`, `vehiculo`, `km_carga` y `km_llegada`.
+  - Normalizado el separador decimal (`,` → `.`) en búsquedas numéricas de Combustible.
+  - Agregada referencia informativa del último kilometraje registrado al crear una carga de combustible.
+  - Reemplazados `window.confirm` y `window.alert` por diálogos modales nativos integrados (`src/js/components/dialog.js`).
 
 ---
 

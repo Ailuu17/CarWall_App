@@ -1123,3 +1123,156 @@ h1 {
     flex-direction: column;
   }
 }
+
+.app-loading {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  color: var(--carwall-blue);
+  font-weight: 700;
+}
+
+.app-loading__logo {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 12px 28px rgb(29 52 85 / 14%);
+}
+
+.stat-card--interactive {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.stat-card--interactive:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgb(29 52 85 / 14%);
+}
+
+.stat-card--interactive:focus-visible {
+  outline: 3px solid var(--carwall-blue);
+  outline-offset: 2px;
+}
+
+.dashboard__status-row,
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.dashboard__status-row .dashboard__status,
+.status-row .transfers__status,
+.status-row .fuel__status,
+.status-row .history__status {
+  margin: 0;
+}
+
+.retry-button {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 0.875rem;
+}
+
+.history-event--archived {
+  border-left: 4px solid #6b7280;
+}
+
+.history-event__action--archived {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.app-dialog {
+  width: min(calc(100vw - 24px), 560px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--card);
+  color: #1f2937;
+  box-shadow: 0 24px 60px rgb(15 23 42 / 28%);
+  overflow-y: auto;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgb(15 23 42 / 55%);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.app-dialog--confirm {
+  width: min(calc(100vw - 32px), 400px);
+}
+
+.app-dialog__body {
+  padding: 20px;
+}
+
+.app-dialog__title {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--carwall-blue);
+}
+
+.app-dialog__message {
+  margin: 10px 0 0;
+  color: #4b5563;
+  line-height: 1.45;
+}
+
+.app-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.app-dialog--form .transfer-form-card,
+.app-dialog--form .fuel-form-card {
+  margin: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.transfer-form-card__heading h1,
+.fuel-form-card__heading h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--carwall-blue);
+}
+
+.app-dialog--form input,
+.app-dialog--form select {
+  font-size: max(1rem, 1em);
+}
+
+.app-dialog--form [aria-invalid="true"] {
+  border-color: var(--error);
+  outline: 2px solid rgb(211 47 47 / 20%);
+}
+
+.fuel-form__hint {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #edf2f8;
+  color: var(--carwall-blue);
+  font-size: 0.875rem;
+}

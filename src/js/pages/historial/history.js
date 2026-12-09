@@ -78,15 +78,16 @@ function eventDescription(event) {
 
 function eventMarkup(event, session, profiles) {
   const description = eventDescription(event);
+  const isArchived = event.action === "Archivado";
 
   return `
-    <article class="history-event">
+    <article class="history-event ${isArchived ? "history-event--archived" : ""}">
       <div class="history-event__heading">
         <div>
           <span class="history-event__type">${description.typeLabel}</span>
           <h2>${escapeHtml(description.title)}</h2>
         </div>
-        <span class="history-event__action">${event.action}</span>
+        <span class="history-event__action ${isArchived ? "history-event__action--archived" : ""}">${event.action}</span>
       </div>
       <p class="history-event__detail">${escapeHtml(description.detail)}</p>
       <div class="history-event__meta">
@@ -132,7 +133,7 @@ export async function renderHistory(container, session) {
       <div class="history__heading">
         <div>
           <h1>Historial</h1>
-          <p>Creaciones y modificaciones de traslados y cargas.</p>
+          <p>Creaciones, modificaciones y archivos de traslados y cargas.</p>
         </div>
       </div>
       <div class="history-filters" aria-label="Filtros del historial">
@@ -159,14 +160,20 @@ export async function renderHistory(container, session) {
           <input id="history-to" type="date" />
         </label>
       </div>
-      <p class="history__status" id="history-status" role="status" aria-live="polite">
-        Cargando historial...
-      </p>
+      <div class="status-row">
+        <p class="history__status" id="history-status" role="status" aria-live="polite">
+          Cargando historial...
+        </p>
+        <button class="secondary-button retry-button" id="history-retry" type="button" hidden>
+          Reintentar
+        </button>
+      </div>
       <div class="history-list" id="history-list"></div>
     </section>
   `;
 
   const status = container.querySelector("#history-status");
+  const retryButton = container.querySelector("#history-retry");
   const list = container.querySelector("#history-list");
   const filters = {
     type: container.querySelector("#history-type"),
@@ -179,6 +186,8 @@ export async function renderHistory(container, session) {
   if (error) {
     status.textContent = `No se pudo cargar el historial: ${error.message}`;
     status.classList.add("history__status--error");
+    retryButton.hidden = false;
+    retryButton.onclick = () => renderHistory(container, session);
     return;
   }
 

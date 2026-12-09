@@ -9,6 +9,7 @@ import {
   auditActorLabel,
   getProfilesByIds,
 } from "../../services/profiles.js";
+import { showConfirmDialog } from "../../components/dialog.js";
 
 const currencyFormatter = new Intl.NumberFormat("es-UY", {
   style: "currency",
@@ -101,11 +102,14 @@ function cardMarkup(transfer, session, profiles) {
   `;
 }
 
-export async function renderTransfers(
-  container,
-  session,
-  createTransferOnLoad = false,
-) {
+export async function renderTransfers(container, session, options = {}) {
+  const {
+    createTransferOnLoad = false,
+    paymentFilterName = "",
+    onFormOpen = null,
+    onFormClose = null,
+  } = typeof options === "boolean" ? { createTransferOnLoad: options } : options;
+
   container.innerHTML = `
     <section class="transfers">
       <div class="transfers__heading">
@@ -158,15 +162,21 @@ export async function renderTransfers(
         </label>
       </div>
 
-      <p class="transfers__status" id="transfer-status" role="status" aria-live="polite">
-        Cargando traslados...
-      </p>
+      <div class="status-row">
+        <p class="transfers__status" id="transfer-status" role="status" aria-live="polite">
+          Cargando traslados...
+        </p>
+        <button class="secondary-button retry-button" id="transfer-retry" type="button" hidden>
+          Reintentar
+        </button>
+      </div>
       <div class="transfer-list" id="transfer-list"></div>
       <div id="transfer-form-container"></div>
     </section>
   `;
 
   const status = container.querySelector("#transfer-status");
+  const retryButton = container.querySelector("#transfer-retry");
   const list = container.querySelector("#transfer-list");
   const formContainer = container.querySelector("#transfer-form-container");
   const paymentFilter = container.querySelector("#payment-filter");
@@ -180,6 +190,8 @@ export async function renderTransfers(
   if (paymentError) {
     status.textContent = `No se pudieron cargar los medios de pago: ${paymentError.message}`;
     status.classList.add("transfers__status--error");
+    retryButton.hidden = false;
+    retryButton.onclick = () => renderTransfers(container, session, options);
     container.querySelector("#new-transfer").disabled = true;
     return;
   }
@@ -189,6 +201,17 @@ export async function renderTransfers(
     option.value = method.id;
     option.textContent = method.medio;
     paymentFilter.append(option);
+  }
+
+  if (paymentFilterName) {
+    const normalizedTarget = paymentFilterName.trim().toLocaleLowerCase("es-UY");
+    const matchedMethod = paymentMethods.find(
+      (method) =>
+        method.medio.trim().toLocaleLowerCase("es-UY") === normalizedTarget,
+    );
+    if (matchedMethod) {
+      paymentFilter.value = String(matchedMethod.id);
+    }
   }
 
   let transfers = [];
@@ -256,11 +279,15 @@ export async function renderTransfers(
 
   async function refreshTransfers() {
     status.textContent = "Cargando traslados...";
+    status.classList.remove("transfers__status--error");
+    retryButton.hidden = true;
     const { data, error } = await getTransfers();
 
     if (error) {
       status.textContent = transferErrorMessage(error);
       status.classList.add("transfers__status--error");
+      retryButton.hidden = false;
+      retryButton.onclick = () => refreshTransfers();
       list.innerHTML = "";
       container.querySelector("#new-transfer").disabled = [
         "42703",
@@ -285,11 +312,6 @@ export async function renderTransfers(
     return true;
   }
 
-  function closeForm() {
-    formContainer.innerHTML = "";
-    container.querySelector("#new-transfer").hidden = false;
-  }
-
   function openForm(transfer = null) {
     const editing = Boolean(transfer);
     const today = localDateValue();
@@ -312,72 +334,112 @@ export async function renderTransfers(
       .join("");
 
     formContainer.innerHTML = `
-      <section class="transfer-form-card" aria-labelledby="transfer-form-title">
-        <div class="transfer-form-card__heading">
-          <h2 id="transfer-form-title">${editing ? "Editar traslado" : "Nuevo traslado"}</h2>
-          <button class="icon-button" id="cancel-transfer" type="button">Cerrar</button>
-        </div>
-        <form class="transfer-form" id="transfer-form">
-          <label>
-            Fecha
-            <input name="fecha" type="date" required value="${escapeHtml(transfer?.fecha ?? today)}" />
-          </label>
-          <label>
-            Km / lugar de carga
-            <input name="km_carga" type="text" maxlength="150" required value="${escapeHtml(transfer?.km_carga ?? "")}" />
-          </label>
-          <label>
-            Km / lugar de llegada
-            <input name="km_llegada" type="text" maxlength="150" required value="${escapeHtml(transfer?.km_llegada ?? "")}" />
-          </label>
-          <label>
-            Cliente
-            <input name="cliente" type="text" maxlength="150" autocomplete="off" required value="${escapeHtml(transfer?.cliente ?? "")}" />
-          </label>
-          <label>
-            Vehículo
-            <input name="vehiculo" type="text" maxlength="200" autocomplete="off" required value="${escapeHtml(transfer?.vehiculo ?? "")}" />
-          </label>
-          <label>
-            Costo (UYU)
-            <input name="costo" type="number" min="0" step="0.01" inputmode="decimal" required value="${escapeHtml(transfer?.costo ?? "")}" />
-          </label>
-          <label>
-            Medio de pago
-            <select name="medio_pago_id" required>${paymentOptions}</select>
-          </label>
-          ${
-            editing
-              ? `
-                <section class="transfer-audit" aria-label="Auditoría">
-                  <h3>Auditoría</h3>
-                  <p>Creado por: ${escapeHtml(auditActorLabel(transfer.creado_por, profiles, session))}</p>
-                  <p>Fecha de creación: ${escapeHtml(formatDateTime(transfer.creado_en))}</p>
-                  <p>Modificado por: ${escapeHtml(auditActorLabel(transfer.modificado_por, profiles, session))}</p>
-                  <p>Fecha de modificación: ${escapeHtml(formatDateTime(transfer.modificado_en))}</p>
-                </section>
-              `
-              : ""
-          }
-          <p class="transfer-form__status" id="transfer-form-status" role="alert"></p>
-          <button class="primary-button transfer-form__submit" type="submit">
-            ${editing ? "Guardar cambios" : "Guardar traslado"}
-          </button>
-        </form>
-      </section>
+      <dialog class="app-dialog app-dialog--form" id="transfer-dialog" aria-labelledby="transfer-form-title">
+        <section class="transfer-form-card">
+          <div class="transfer-form-card__heading">
+            <h1 id="transfer-form-title">${editing ? "Editar traslado" : "Nuevo traslado"}</h1>
+            <button class="icon-button" id="cancel-transfer" type="button">Cerrar</button>
+          </div>
+          <form class="transfer-form" id="transfer-form">
+            <label>
+              Fecha
+              <input name="fecha" type="date" required value="${escapeHtml(transfer?.fecha ?? today)}" />
+            </label>
+            <label>
+              Km / lugar de carga
+              <input name="km_carga" type="text" maxlength="150" required autofocus value="${escapeHtml(transfer?.km_carga ?? "")}" />
+            </label>
+            <label>
+              Km / lugar de llegada
+              <input name="km_llegada" type="text" maxlength="150" required value="${escapeHtml(transfer?.km_llegada ?? "")}" />
+            </label>
+            <label>
+              Cliente
+              <input name="cliente" type="text" maxlength="150" autocomplete="off" required value="${escapeHtml(transfer?.cliente ?? "")}" />
+            </label>
+            <label>
+              Vehículo
+              <input name="vehiculo" type="text" maxlength="200" autocomplete="off" required value="${escapeHtml(transfer?.vehiculo ?? "")}" />
+            </label>
+            <label>
+              Costo (UYU)
+              <input name="costo" type="number" min="0" step="0.01" inputmode="decimal" required value="${escapeHtml(transfer?.costo ?? "")}" />
+            </label>
+            <label>
+              Medio de pago
+              <select name="medio_pago_id" required>${paymentOptions}</select>
+            </label>
+            ${
+              editing
+                ? `
+                  <section class="transfer-audit" aria-label="Auditoría">
+                    <h3>Auditoría</h3>
+                    <p>Creado por: ${escapeHtml(auditActorLabel(transfer.creado_por, profiles, session))}</p>
+                    <p>Fecha de creación: ${escapeHtml(formatDateTime(transfer.creado_en))}</p>
+                    <p>Modificado por: ${escapeHtml(auditActorLabel(transfer.modificado_por, profiles, session))}</p>
+                    <p>Fecha de modificación: ${escapeHtml(formatDateTime(transfer.modificado_en))}</p>
+                  </section>
+                `
+                : ""
+            }
+            <p class="transfer-form__status" id="transfer-form-status" role="alert"></p>
+            <button class="primary-button transfer-form__submit" type="submit">
+              ${editing ? "Guardar cambios" : "Guardar traslado"}
+            </button>
+          </form>
+        </section>
+      </dialog>
     `;
 
+    const dialog = formContainer.querySelector("#transfer-dialog");
+    const form = formContainer.querySelector("#transfer-form");
+    const textFields = ["km_carga", "km_llegada", "cliente", "vehiculo"];
+    let closedByPopstate = false;
+
     container.querySelector("#new-transfer").hidden = true;
-    formContainer.scrollIntoView({ behavior: "smooth", block: "start" });
-    formContainer.querySelector("#cancel-transfer").addEventListener("click", closeForm);
-    formContainer.querySelector("#transfer-form").addEventListener("submit", async (event) => {
+    dialog.addEventListener("close", () => {
+      dialog.returnValue = "";
+      formContainer.innerHTML = "";
+      container.querySelector("#new-transfer").hidden = false;
+      onFormClose?.({ fromPopstate: closedByPopstate });
+    });
+
+    formContainer.querySelector("#cancel-transfer").addEventListener("click", () => {
+      dialog.close("cancel");
+    });
+
+    textFields.forEach((fieldName) => {
+      const input = form.elements.namedItem(fieldName);
+      input?.addEventListener("input", () => {
+        input.removeAttribute("aria-invalid");
+        input.setCustomValidity("");
+      });
+    });
+
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const form = event.currentTarget;
       const submit = form.querySelector("[type='submit']");
       const formStatus = form.querySelector("#transfer-form-status");
-      const values = Object.fromEntries(new FormData(form));
-      values.costo = Number(values.costo);
-      values.medio_pago_id = Number(values.medio_pago_id);
+      const rawValues = Object.fromEntries(new FormData(form));
+
+      for (const fieldName of textFields) {
+        const trimmed = String(rawValues[fieldName] ?? "").trim();
+        rawValues[fieldName] = trimmed;
+        if (!trimmed) {
+          const input = form.elements.namedItem(fieldName);
+          input?.setAttribute("aria-invalid", "true");
+          formStatus.textContent = "Completa todos los campos de texto sin dejar solo espacios.";
+          input?.focus();
+          return;
+        }
+      }
+
+      const values = {
+        ...rawValues,
+        costo: Number(rawValues.costo),
+        medio_pago_id: Number(rawValues.medio_pago_id),
+      };
+
       submit.disabled = true;
       formStatus.textContent = "Guardando...";
 
@@ -391,8 +453,14 @@ export async function renderTransfers(
         return;
       }
 
-      closeForm();
+      dialog.close("saved");
       await refreshTransfers();
+    });
+
+    dialog.showModal();
+    onFormOpen?.(({ fromPopstate = false } = {}) => {
+      closedByPopstate = fromPopstate;
+      if (dialog.open) dialog.close("popstate");
     });
   }
 
@@ -417,10 +485,16 @@ export async function renderTransfers(
       return;
     }
 
-    if (
-      button.dataset.action === "archive" &&
-      window.confirm(`¿Archivar el traslado de ${transfer.cliente}?`)
-    ) {
+    if (button.dataset.action === "archive") {
+      const confirmed = await showConfirmDialog({
+        title: "Archivar traslado",
+        message: `¿Archivar el traslado de ${transfer.cliente}?`,
+        confirmLabel: "Archivar",
+        cancelLabel: "Cancelar",
+        destructive: true,
+      });
+      if (!confirmed) return;
+
       button.disabled = true;
       const { error } = await archiveTransfer(transfer.id, session.user.id);
 

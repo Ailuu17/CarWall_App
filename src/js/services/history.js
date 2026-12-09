@@ -37,7 +37,7 @@ function createEvents(records, type) {
       events.push({
         id: `${type}-${record.id}-updated`,
         type,
-        action: "Modificado",
+        action: record.archivado ? "Archivado" : "Modificado",
         actorId: record.modificado_por,
         occurredAt: record.modificado_en,
         record,
@@ -52,12 +52,12 @@ export async function getHistoryEvents() {
   const [transfersResult, fuelResult] = await Promise.all([
     getAllRecords(
       "traslados",
-      "id, fecha, cliente, vehiculo, costo, creado_por, creado_en, modificado_por, modificado_en",
+      "id, fecha, cliente, vehiculo, costo, archivado, creado_por, creado_en, modificado_por, modificado_en",
       "creado_en",
     ),
     getAllRecords(
       "combustible",
-      "id, fecha_llenado, kilometros, litros, precio, creado_por, creado_en, modificado_por, modificado_en",
+      "id, fecha_llenado, kilometros, litros, precio, archivado, creado_por, creado_en, modificado_por, modificado_en",
       "creado_en",
     ),
   ]);
