@@ -76,6 +76,7 @@ CREATE TABLE combustible (
     kilometros INTEGER NOT NULL,
     litros NUMERIC(8,2) NOT NULL,
     kilometros_realizados INTEGER NOT NULL,
+    credito BOOLEAN NOT NULL DEFAULT FALSE,
     creado_por UUID
         REFERENCES auth.users(id),
     creado_en TIMESTAMPTZ DEFAULT NOW(),

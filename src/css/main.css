@@ -760,7 +760,8 @@ h1 {
 
 .fuel-filters input,
 .fuel-filters select,
-.fuel-form input {
+.fuel-form input,
+.fuel-form select {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
@@ -773,7 +774,8 @@ h1 {
 
 .fuel-filters input:focus,
 .fuel-filters select:focus,
-.fuel-form input:focus {
+.fuel-form input:focus,
+.fuel-form select:focus {
   border-color: var(--carwall-blue);
   outline: 3px solid rgb(29 52 85 / 15%);
 }

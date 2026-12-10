@@ -53,7 +53,7 @@ El código de cada módulo está organizado dentro de `src/`; los cambios de esq
 - Aplicación PWA instalable con iconos propios, modo de pantalla completa y caché básica sin conexión
 - Dashboard protegido por autenticación con indicadores mensuales de traslados, ingresos, pagos pendientes y gasto en combustible
 - Módulo de traslados con búsqueda, filtros, ordenamiento, alta, edición y archivo lógico
-- Módulo de combustible con búsqueda, filtros mensuales, gasto del período, alta, edición y archivo lógico
+- Módulo de combustible con búsqueda, filtros mensuales y por crédito, gasto del período, alta, edición y archivo lógico
 - Historial global de creaciones y modificaciones de traslados y cargas, con filtros por tipo, usuario y fecha
 
 ## Configuración de Supabase
@@ -88,9 +88,12 @@ Cada inicio de sesión sincroniza el nombre visible del usuario en `profiles`;
 los usuarios autenticados pueden leer los nombres, pero cada uno solo puede
 crear o modificar su propio perfil según RLS. El perfil expone únicamente el
 nombre visible, no el correo ni datos directos de `auth.users`.
+Para registrar si una carga fue pagada con crédito, aplicar
+`supabase/migrations/20261210000000_add_credito_to_combustible.sql` desde el SQL
+Editor. Las cargas existentes quedan con `credito = false`.
 
 Para instalaciones nuevas, `BaseDeDatos.sql` incluye el esquema, las políticas
-RLS y la función de indicadores, incluidos los perfiles.
+RLS y la función de indicadores, incluidos los perfiles y la columna `credito`.
 
 ## Instalación
 

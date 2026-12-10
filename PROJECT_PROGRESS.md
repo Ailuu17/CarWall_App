@@ -483,3 +483,20 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 ### Validación
 
 - `npm.cmd run build` finalizó correctamente (`✓ 58 modules transformed`, `✓ built in 870ms`).
+
+## Sesión: 10/12/2026 - Crédito en cargas de combustible
+
+### Avances realizados
+
+- Se agregó la columna `credito BOOLEAN NOT NULL DEFAULT FALSE` al esquema base de `combustible` y la migración `20261210000000_add_credito_to_combustible.sql` para bases existentes.
+- El formulario de alta y edición permite indicar si la carga fue pagada con crédito; por defecto queda en "No".
+- Las tarjetas de combustible muestran el medio de pago y se agregó un filtro por cargas pagadas con crédito: todas, sí o no.
+- Se documentó la aplicación de la migración en `README.md` y se muestra un error específico si la aplicación no encuentra la columna.
+
+### Pendientes
+
+- Aplicar la migración en el proyecto Supabase existente antes de usar este campo.
+
+### Validación
+
+- `npm run build` finalizó correctamente.

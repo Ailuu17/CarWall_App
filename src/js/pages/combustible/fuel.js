@@ -55,6 +55,10 @@ function localDateValue() {
 
 function fuelErrorMessage(error) {
   if (["42703", "PGRST204"].includes(error.code)) {
+    if (`${error.message} ${error.details ?? ""}`.toLocaleLowerCase("es-UY").includes("credito")) {
+      return "No se encontró la columna de crédito. Aplica la migración de Supabase supabase/migrations/20261210000000_add_credito_to_combustible.sql y vuelve a cargar la página.";
+    }
+
     return "No se encontró la columna de archivo lógico. Aplica la migración de Supabase supabase/migrations/20261208000200_add_archivado_to_combustible.sql y vuelve a cargar la página.";
   }
 
@@ -75,6 +79,8 @@ function cardMarkup(entry, session, profiles) {
         <dd>${numberFormatter.format(Number(entry.litros))} L</dd>
         <dt>Kilómetros realizados</dt>
         <dd>${numberFormatter.format(Number(entry.kilometros_realizados))} km</dd>
+        <dt>Pagado con crédito</dt>
+        <dd>${entry.credito ? "Sí" : "No"}</dd>
       </dl>
       <details class="fuel-card__details">
         <summary>Ver auditoría</summary>
@@ -153,6 +159,14 @@ export async function renderFuel(container, session, options = {}) {
           </select>
         </label>
         <label>
+          Pagado con crédito
+          <select id="fuel-credit-filter">
+            <option value="">Todos</option>
+            <option value="true">Sí</option>
+            <option value="false">No</option>
+          </select>
+        </label>
+        <label>
           Ordenar por
           <select id="fuel-sort-field">
             <option value="fecha_llenado">Fecha</option>
@@ -191,6 +205,7 @@ export async function renderFuel(container, session, options = {}) {
   const search = container.querySelector("#fuel-search");
   const monthFilter = container.querySelector("#fuel-month");
   const yearFilter = container.querySelector("#fuel-year");
+  const creditFilter = container.querySelector("#fuel-credit-filter");
   const sortField = container.querySelector("#fuel-sort-field");
   const sortDirection = container.querySelector("#fuel-sort-direction");
   const periodLabel = container.querySelector("#fuel-period-label");
@@ -226,6 +241,8 @@ export async function renderFuel(container, session, options = {}) {
     periodTotal.textContent = currencyFormatter.format(periodCost);
 
     const filtered = periodEntries.filter((entry) => {
+      const matchesCredit =
+        !creditFilter.value || entry.credito === (creditFilter.value === "true");
       const searchable = [
         entry.fecha_llenado,
         entry.kilometros,
@@ -236,9 +253,10 @@ export async function renderFuel(container, session, options = {}) {
         .join(" ")
         .toLocaleLowerCase("es-UY");
       return (
-        !query ||
-        searchable.includes(query) ||
-        searchable.includes(normalizedQuery)
+        matchesCredit &&
+        (!query ||
+          searchable.includes(query) ||
+          searchable.includes(normalizedQuery))
       );
     });
 
@@ -362,6 +380,13 @@ export async function renderFuel(container, session, options = {}) {
               Kilómetros realizados desde la carga anterior
               <input name="kilometros_realizados" type="number" min="0" step="1" inputmode="numeric" required value="${escapeHtml(entry?.kilometros_realizados ?? "")}" />
             </label>
+            <label>
+              Pagado con crédito
+              <select name="credito">
+                <option value="false" ${!entry?.credito ? "selected" : ""}>No</option>
+                <option value="true" ${entry?.credito ? "selected" : ""}>Sí</option>
+              </select>
+            </label>
             ${
               editing
                 ? `
@@ -409,6 +434,7 @@ export async function renderFuel(container, session, options = {}) {
       values.kilometros = Number(values.kilometros);
       values.litros = Number(values.litros);
       values.kilometros_realizados = Number(values.kilometros_realizados);
+      values.credito = values.credito === "true";
       submit.disabled = true;
       formStatus.textContent = "Guardando...";
 
@@ -434,7 +460,7 @@ export async function renderFuel(container, session, options = {}) {
   }
 
   container.querySelector("#new-fuel").addEventListener("click", () => openForm());
-  [search, monthFilter, yearFilter, sortField, sortDirection].forEach((control) => {
+  [search, monthFilter, yearFilter, creditFilter, sortField, sortDirection].forEach((control) => {
     control.addEventListener("input", drawList);
     control.addEventListener("change", drawList);
   });
