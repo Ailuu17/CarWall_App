@@ -1,7 +1,7 @@
 :root {
   font-family: Inter, Roboto, "Open Sans", system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #1f2937;
+  color: #263446;
   background: #f5f7fa;
   --carwall-blue: #1d3455;
   --carwall-orange: #c46f38;
@@ -10,6 +10,12 @@
   --error: #d32f2f;
   --background: #f5f7fa;
   --card: #ffffff;
+  --ink: #263446;
+  --muted: #5f6d7a;
+  --line: #dce3eb;
+  --surface: #f9fbfd;
+  --shadow-soft: 0 10px 26px rgb(29 52 85 / 7%);
+  --shadow-card: 0 14px 34px rgb(29 52 85 / 9%);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -22,7 +28,11 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background: var(--background);
+  background:
+    radial-gradient(circle at 88% 0%, rgb(196 111 56 / 7%), transparent 34%),
+    radial-gradient(circle at 8% 100%, rgb(29 52 85 / 5%), transparent 38%),
+    var(--background);
+  line-height: 1.5;
 }
 
 #app {
@@ -34,9 +44,10 @@ body {
   width: min(100%, 420px);
   margin: 0 auto;
   padding: 40px 32px 32px;
-  border-radius: 16px;
+  border: 1px solid rgb(29 52 85 / 8%);
+  border-radius: 20px;
   background: var(--card);
-  box-shadow: 0 16px 40px rgb(29 52 85 / 12%);
+  box-shadow: 0 18px 48px rgb(29 52 85 / 14%);
 }
 
 body:has(.auth-card) {
@@ -56,13 +67,16 @@ body:has(.auth-card) {
   height: 112px;
   margin: 0 auto 20px;
   border-radius: 50%;
+  border: 4px solid var(--surface);
+  box-shadow: 0 10px 24px rgb(29 52 85 / 16%);
   object-fit: cover;
 }
 
 h1 {
   margin: 0;
   font-size: clamp(1.5rem, 5vw, 2rem);
-  line-height: 1.2;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
 }
 
 .auth-form {
@@ -81,16 +95,19 @@ h1 {
   width: 100%;
   min-height: 48px;
   padding: 10px 12px;
-  border: 1px solid #ccd4df;
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   background: #fff;
-  color: #1f2937;
+  color: var(--ink);
   font: inherit;
+  transition: border-color 160ms ease, box-shadow 160ms ease,
+    background-color 160ms ease;
 }
 
 .auth-form input:focus {
   border-color: var(--carwall-blue);
-  outline: 3px solid rgb(29 52 85 / 15%);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(29 52 85 / 12%);
 }
 
 .primary-button,
@@ -98,17 +115,24 @@ h1 {
   min-height: 48px;
   padding: 12px 18px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--carwall-blue);
   color: #fff;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 8px 18px rgb(29 52 85 / 18%);
+  transition: transform 160ms ease, box-shadow 160ms ease,
+    background-color 160ms ease;
 }
 
-.primary-button:hover,
-.secondary-button:hover {
-  background: #152944;
+@media (hover: hover) {
+  .primary-button:hover,
+  .secondary-button:hover {
+    background: #152944;
+    box-shadow: 0 11px 24px rgb(29 52 85 / 22%);
+    transform: translateY(-1px);
+  }
 }
 
 .primary-button:focus-visible,
@@ -121,6 +145,11 @@ h1 {
 .secondary-button:disabled {
   cursor: wait;
   opacity: 0.65;
+}
+
+.primary-button:active,
+.secondary-button:active {
+  transform: translateY(0);
 }
 
 .form-status {
@@ -151,9 +180,10 @@ h1 {
   justify-content: space-between;
   height: 72px;
   padding: 8px 20px;
-  border-bottom: 1px solid #e7ebf0;
-  background: rgb(255 255 255 / 96%);
-  box-shadow: 0 4px 16px rgb(29 52 85 / 6%);
+  border-bottom: 1px solid rgb(29 52 85 / 8%);
+  background: rgb(255 255 255 / 92%);
+  box-shadow: 0 6px 20px rgb(29 52 85 / 7%);
+  backdrop-filter: blur(14px);
 }
 
 .app-header img {
@@ -161,18 +191,22 @@ h1 {
   height: 56px;
   object-fit: cover;
   border-radius: 50%;
+  border: 2px solid var(--surface);
+  box-shadow: 0 5px 14px rgb(29 52 85 / 14%);
 }
 
 .icon-button {
   min-height: 40px;
   padding: 8px 14px;
-  border: 1px solid #d9e0e8;
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   background: #fff;
   color: var(--carwall-blue);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .pwa-install-button {
@@ -229,13 +263,14 @@ h1 {
   color: var(--carwall-blue);
   font-size: 1.5rem;
   font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .dashboard__edit-name {
   min-height: 36px;
   padding: 6px 12px;
-  border: 1px solid #d7dfe8;
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   background: #fff;
   color: var(--carwall-blue);
   font: inherit;
@@ -248,10 +283,10 @@ h1 {
 .dashboard__name-form {
   margin: 0 0 18px;
   padding: 14px;
-  border: 1px solid #e2e7ed;
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
   background: var(--card);
-  box-shadow: 0 4px 14px rgb(29 52 85 / 6%);
+  box-shadow: var(--shadow-soft);
 }
 
 .dashboard__name-label {
@@ -320,13 +355,15 @@ h1 {
 .quick-action {
   min-height: 56px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   color: #fff;
   font: inherit;
   font-size: 1rem;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 8px 18px rgb(29 52 85 / 12%);
+  box-shadow: 0 10px 22px rgb(29 52 85 / 14%);
+  transition: transform 160ms ease, box-shadow 160ms ease,
+    filter 160ms ease;
 }
 
 .quick-action--primary {
@@ -335,6 +372,18 @@ h1 {
 
 .quick-action--secondary {
   background: var(--carwall-blue);
+}
+
+@media (hover: hover) {
+  .quick-action:hover {
+    box-shadow: 0 13px 28px rgb(29 52 85 / 18%);
+    filter: saturate(1.05);
+    transform: translateY(-1px);
+  }
+}
+
+.quick-action:active {
+  transform: translateY(0);
 }
 
 .dashboard__stats {
@@ -350,10 +399,10 @@ h1 {
   flex-direction: column;
   justify-content: space-between;
   padding: 16px;
-  border: 1px solid #edf0f4;
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
   background: var(--card);
-  box-shadow: 0 8px 24px rgb(29 52 85 / 8%);
+  box-shadow: var(--shadow-card);
 }
 
 .stat-card--warning {
@@ -396,9 +445,10 @@ h1 {
   height: 72px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid #e2e7ed;
-  background: #fff;
-  box-shadow: 0 -6px 20px rgb(29 52 85 / 8%);
+  border-top: 1px solid rgb(29 52 85 / 9%);
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 -8px 24px rgb(29 52 85 / 9%);
+  backdrop-filter: blur(14px);
 }
 
 .bottom-nav__item {
@@ -426,6 +476,7 @@ h1 {
 
 .bottom-nav__item--active {
   color: var(--carwall-orange);
+  background: rgb(196 111 56 / 7%);
 }
 
 .transfers-page {
@@ -462,10 +513,10 @@ h1 {
   gap: 12px;
   margin: 24px 0 16px;
   padding: 16px;
-  border: 1px solid #edf0f4;
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
   background: #fff;
-  box-shadow: 0 8px 24px rgb(29 52 85 / 6%);
+  box-shadow: var(--shadow-soft);
 }
 
 .transfer-filters label,
@@ -484,11 +535,13 @@ h1 {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
-  border: 1px solid #ccd4df;
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   background: #fff;
-  color: #1f2937;
+  color: var(--ink);
   font: inherit;
+  transition: border-color 160ms ease, box-shadow 160ms ease,
+    background-color 160ms ease;
 }
 
 .transfer-filters input:focus,
@@ -496,7 +549,8 @@ h1 {
 .transfer-form input:focus,
 .transfer-form select:focus {
   border-color: var(--carwall-blue);
-  outline: 3px solid rgb(29 52 85 / 15%);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(29 52 85 / 12%);
 }
 
 .transfer-filters__search {
@@ -522,10 +576,10 @@ h1 {
 .transfer-card,
 .transfer-form-card {
   padding: 18px;
-  border: 1px solid #edf0f4;
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
   background: var(--card);
-  box-shadow: 0 8px 24px rgb(29 52 85 / 8%);
+  box-shadow: var(--shadow-card);
 }
 
 .transfer-card--pending {
@@ -584,6 +638,13 @@ h1 {
   color: var(--carwall-blue);
   font-weight: 700;
   cursor: pointer;
+}
+
+.transfer-card__details summary:focus-visible,
+.fuel-card__details summary:focus-visible {
+  border-radius: 8px;
+  outline: 3px solid rgb(29 52 85 / 20%);
+  outline-offset: 3px;
 }
 
 .transfer-card__details dl {
@@ -659,8 +720,9 @@ h1 {
 
 .transfer-audit {
   padding: 12px 14px;
-  border-radius: 8px;
-  background: #f5f7fa;
+  border: 1px solid rgb(29 52 85 / 7%);
+  border-radius: 12px;
+  background: var(--surface);
   overflow-wrap: anywhere;
 }
 
@@ -743,10 +805,10 @@ h1 {
   gap: 12px;
   margin: 16px 0;
   padding: 16px;
-  border: 1px solid #edf0f4;
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
   background: #fff;
-  box-shadow: 0 8px 24px rgb(29 52 85 / 6%);
+  box-shadow: var(--shadow-soft);
 }
 
 .fuel-filters label,
@@ -765,11 +827,13 @@ h1 {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
-  border: 1px solid #ccd4df;
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   background: #fff;
-  color: #1f2937;
+  color: var(--ink);
   font: inherit;
+  transition: border-color 160ms ease, box-shadow 160ms ease,
+    background-color 160ms ease;
 }
 
 .fuel-filters input:focus,
@@ -777,7 +841,8 @@ h1 {
 .fuel-form input:focus,
 .fuel-form select:focus {
   border-color: var(--carwall-blue);
-  outline: 3px solid rgb(29 52 85 / 15%);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(29 52 85 / 12%);
 }
 
 .fuel-filters__search {
@@ -803,10 +868,10 @@ h1 {
 .fuel-card,
 .fuel-form-card {
   padding: 18px;
-  border: 1px solid #edf0f4;
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
   background: var(--card);
-  box-shadow: 0 8px 24px rgb(29 52 85 / 8%);
+  box-shadow: var(--shadow-card);
 }
 
 .fuel-card__heading {
@@ -897,8 +962,9 @@ h1 {
 
 .fuel-audit {
   padding: 12px 14px;
-  border-radius: 8px;
-  background: #f5f7fa;
+  border: 1px solid rgb(29 52 85 / 7%);
+  border-radius: 12px;
+  background: var(--surface);
   overflow-wrap: anywhere;
 }
 
@@ -947,10 +1013,10 @@ h1 {
   gap: 12px;
   margin: 24px 0 16px;
   padding: 16px;
-  border: 1px solid #edf0f4;
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
   background: #fff;
-  box-shadow: 0 8px 24px rgb(29 52 85 / 6%);
+  box-shadow: var(--shadow-soft);
 }
 
 .history-filters label {
@@ -966,17 +1032,20 @@ h1 {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
-  border: 1px solid #ccd4df;
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   background: #fff;
-  color: #1f2937;
+  color: var(--ink);
   font: inherit;
+  transition: border-color 160ms ease, box-shadow 160ms ease,
+    background-color 160ms ease;
 }
 
 .history-filters input:focus,
 .history-filters select:focus {
   border-color: var(--carwall-blue);
-  outline: 3px solid rgb(29 52 85 / 15%);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(29 52 85 / 12%);
 }
 
 .history__status {
@@ -997,10 +1066,10 @@ h1 {
 
 .history-event {
   padding: 18px;
-  border: 1px solid #edf0f4;
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
   background: var(--card);
-  box-shadow: 0 8px 24px rgb(29 52 85 / 8%);
+  box-shadow: var(--shadow-card);
 }
 
 .history-event__heading,
@@ -1206,10 +1275,10 @@ h1 {
   max-height: calc(100dvh - 24px);
   padding: 0;
   border: 0;
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--card);
   color: #1f2937;
-  box-shadow: 0 24px 60px rgb(15 23 42 / 28%);
+  box-shadow: 0 28px 72px rgb(15 23 42 / 30%);
   overflow-y: auto;
 }
 
@@ -1218,7 +1287,8 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgb(15 23 42 / 55%);
+  background: rgb(15 23 42 / 58%);
+  backdrop-filter: blur(3px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -1239,7 +1309,7 @@ dialog::backdrop {
 
 .app-dialog__message {
   margin: 10px 0 0;
-  color: #4b5563;
+  color: var(--muted);
   line-height: 1.45;
 }
 
@@ -1278,8 +1348,18 @@ dialog::backdrop {
 .fuel-form__hint {
   margin: 0 0 12px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border: 1px solid rgb(29 52 85 / 7%);
+  border-radius: 12px;
   background: #edf2f8;
   color: var(--carwall-blue);
   font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

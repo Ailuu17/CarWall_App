@@ -222,7 +222,7 @@ INSERT INTO traslados (fecha, km_carga, km_llegada, cliente, vehiculo, costo, me
 ('2026-12-02','R 1 km 116','','Paola Garden','camion Jac',1000,4),
 ('2026-12-02','La Loma','Taller','HP','NH T6130',3000,1),
 ('2026-12-02','Taller','R 53','Erick','NHTL100',3000,2),
-('2026-12-03','montevideo','valdense','Fefa','tablas',3500,5),
+('2026-12-03','montevideo','valdense','Fefa','tablas',3500,6),
 ('2026-12-04','Santa Lucia','Valdense','HP','Bolsas',8000,1),
 ('2026-12-07','El Mirador','Taller','HP','Masey',2000,2),
 ('2026-12-09','Movida NH','Electro','Juan Pablo','Hiunday',1500,1);

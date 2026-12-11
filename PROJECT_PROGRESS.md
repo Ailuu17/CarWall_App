@@ -403,6 +403,10 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 ### Validación
 
 - `npm run build` finalizó correctamente.
+
+### Validación
+
+- `npm run build` finalizó correctamente.
 - Se verificó que `dist/` contiene el manifiesto, el Service Worker, los iconos y los recursos visuales utilizados por la PWA.
 
 ## Sesión: 08/12/2026 - Nombres en auditoría
@@ -530,6 +534,36 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 
 - Aplicar la migración `20261211000000_make_optional_fields_nullable.sql` en el proyecto Supabase existente.
 - Verificar el registro de operaciones con campos opcionales vacíos.
+
+### Validación
+
+- `npm run build` finalizó correctamente.
+
+## Sesión: 11/12/2026 - Humanización visual
+
+### Justificación
+
+- La interfaz debía conservar la identidad corporativa, pero sentirse más cercana y fácil de usar en el celular.
+- La mejora visual debía mantener la distribución existente y los valores de confianza, profesionalismo, robustez, rapidez y organización.
+
+### Avances realizados
+
+- Se suavizó la superficie general con fondos sutiles basados en la paleta azul y naranja existente.
+- Se añadieron variables CSS para tono, bordes, superficies y sombras consistentes.
+- Se redondearon con moderación tarjetas, campos y botones para lograr una apariencia más cálida.
+- Se mejoraron estados de foco, interacción táctil y transición de botones sin modificar el flujo de navegación.
+- Se incorporó `backdrop-filter` en encabezado y navegación inferior para una sensación de profundidad ligera.
+- Se añadió soporte para reducir animaciones cuando el usuario lo solicita desde su sistema.
+
+### Decisiones tomadas
+
+- Mantener la distribución, jerarquía y los colores corporativos definidos en `PROJECT_CONTEXT.md`.
+- Usar sombras y radios más suaves sin agregar nuevos colores a la identidad visual.
+- No modificar HTML ni JavaScript; el cambio queda limitado a `src/css/main.css`.
+
+### Pendientes
+
+- Validar visualmente el resultado en dispositivos móviles reales y comprobar el contraste en todas las pantallas.
 
 ### Validación
 
