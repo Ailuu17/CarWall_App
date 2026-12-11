@@ -36,12 +36,12 @@ ALTER TABLE medios_pago ENABLE ROW LEVEL SECURITY;
 CREATE TABLE traslados (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     fecha DATE NOT NULL,
-    km_carga VARCHAR(150) NOT NULL, -- Debería ser INTEGER pero a veces ponen "cuidad" en vez del kilometraje
-    km_llegada VARCHAR(150) NOT NULL, -- Debería ser INTEGER pero a veces ponen "cuidad" en vez del kilometraje
-    cliente VARCHAR(150) NOT NULL,
-    vehiculo VARCHAR(200) NOT NULL,
-    costo NUMERIC(10,2) NOT NULL, -- NUMERIC permite definir (cantidad de dígitos, cantidad de decimales)
-    medio_pago_id INTEGER NOT NULL
+    km_carga VARCHAR(150), -- Debería ser INTEGER pero a veces ponen "cuidad" en vez del kilometraje
+    km_llegada VARCHAR(150), -- Debería ser INTEGER pero a veces ponen "cuidad" en vez del kilometraje
+    cliente VARCHAR(150),
+    vehiculo VARCHAR(200),
+    costo NUMERIC(10,2), -- NUMERIC permite definir (cantidad de dígitos, cantidad de decimales)
+    medio_pago_id INTEGER
         REFERENCES medios_pago(id),
     creado_por UUID
         REFERENCES auth.users(id),
@@ -72,10 +72,10 @@ ALTER TABLE traslados ENABLE ROW LEVEL SECURITY;
 CREATE TABLE combustible (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(), -- Cógigo largo y encriptado generado auto
     fecha_llenado DATE NOT NULL,
-    precio NUMERIC(10,2) NOT NULL, -- NUMERIC permite definir (cantidad de dígitos, cantidad de decimales)
-    kilometros INTEGER NOT NULL,
-    litros NUMERIC(8,2) NOT NULL,
-    kilometros_realizados INTEGER NOT NULL,
+    precio NUMERIC(10,2), -- NUMERIC permite definir (cantidad de dígitos, cantidad de decimales)
+    kilometros INTEGER,
+    litros NUMERIC(8,2),
+    kilometros_realizados INTEGER,
     credito BOOLEAN NOT NULL DEFAULT FALSE,
     creado_por UUID
         REFERENCES auth.users(id),

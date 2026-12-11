@@ -1115,6 +1115,11 @@ h1 {
     padding-top: 20px;
   }
 
+  .transfer-form__submit,
+  .fuel-form__submit {
+    position: static;
+  }
+
   .transfers__heading {
     align-items: stretch;
     flex-direction: column;

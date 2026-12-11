@@ -500,3 +500,37 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 ### Validación
 
 - `npm run build` finalizó correctamente.
+
+## Sesión: 11/12/2026 - Campos opcionales en traslados y combustible
+
+### Justificación
+
+- El chofer puede no registrar algún dato durante una carga o traslado.
+- Si todos los campos fueran obligatorios, el chofer no podría registrar la operación aunque sí conozca otros datos básicos, como la fecha.
+- Para evitar perder registros válidos por información incompleta, se permiten campos opcionales y se conserva la fecha como dato obligatorio.
+
+### Avances realizados
+
+- Se hicieron opcionales los campos de texto, costo y medio de pago en `traslados`.
+- Se hicieron opcionales precio, kilometraje, litros y kilómetros realizados en `combustible`.
+- Los campos vacíos se guardan como `NULL` en Supabase, no como cero.
+- Los datos opcionales vacíos se muestran como `—` en las tarjetas.
+- El medio de pago permite seleccionar “Sin medio”.
+- Se agregó la migración `20261211000000_make_optional_fields_nullable.sql` para actualizar bases existentes.
+- Se actualizó `supabase/BaseDeDatos.sql` para que las nuevas instalaciones tengan el mismo comportamiento.
+
+### Decisiones tomadas
+
+- Mantener la fecha obligatoria porque organiza los registros por mes, año y filtros.
+- Permitir valores `NULL` en los campos opcionales para distinguir claramente “sin dato” de un valor cero.
+- Mantener `credito` en combustible como booleano obligatorio con valor predeterminado `false`: si no se indica, se interpreta como “No”.
+- No ofrecer la opción “Sin indicar” para crédito, porque la regla operativa es que la ausencia de selección significa que no fue pagado con crédito.
+
+### Pendientes
+
+- Aplicar la migración `20261211000000_make_optional_fields_nullable.sql` en el proyecto Supabase existente.
+- Verificar el registro de operaciones con campos opcionales vacíos.
+
+### Validación
+
+- `npm run build` finalizó correctamente.

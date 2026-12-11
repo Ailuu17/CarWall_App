@@ -1,0 +1,21 @@
+ALTER TABLE public.traslados
+ALTER COLUMN km_carga DROP NOT NULL,
+ALTER COLUMN km_llegada DROP NOT NULL,
+ALTER COLUMN cliente DROP NOT NULL,
+ALTER COLUMN vehiculo DROP NOT NULL,
+ALTER COLUMN costo DROP NOT NULL,
+ALTER COLUMN medio_pago_id DROP NOT NULL;
+
+ALTER TABLE public.combustible
+ALTER COLUMN precio DROP NOT NULL,
+ALTER COLUMN kilometros DROP NOT NULL,
+ALTER COLUMN litros DROP NOT NULL,
+ALTER COLUMN kilometros_realizados DROP NOT NULL;
+
+UPDATE public.combustible
+SET credito = FALSE
+WHERE credito IS NULL;
+
+ALTER TABLE public.combustible
+ALTER COLUMN credito SET DEFAULT FALSE,
+ALTER COLUMN credito SET NOT NULL;

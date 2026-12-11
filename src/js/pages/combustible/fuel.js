@@ -47,6 +47,18 @@ function formatDateTime(value) {
     : "—";
 }
 
+function formatOptionalCurrency(value) {
+  return value === null || value === undefined || value === ""
+    ? "—"
+    : currencyFormatter.format(Number(value));
+}
+
+function formatOptionalNumber(value, suffix = "") {
+  return value === null || value === undefined || value === ""
+    ? "—"
+    : `${numberFormatter.format(Number(value))}${suffix}`;
+}
+
 function localDateValue() {
   const now = new Date();
   const offset = now.getTimezoneOffset() * 60_000;
@@ -70,15 +82,15 @@ function cardMarkup(entry, session, profiles) {
     <article class="fuel-card">
       <div class="fuel-card__heading">
         <time datetime="${escapeHtml(entry.fecha_llenado)}">${formatDate(entry.fecha_llenado)}</time>
-        <strong>${currencyFormatter.format(Number(entry.precio))}</strong>
+        <strong>${formatOptionalCurrency(entry.precio)}</strong>
       </div>
       <dl class="fuel-card__data">
         <dt>Kilometraje</dt>
-        <dd>${numberFormatter.format(Number(entry.kilometros))} km</dd>
+        <dd>${formatOptionalNumber(entry.kilometros, " km")}</dd>
         <dt>Litros</dt>
-        <dd>${numberFormatter.format(Number(entry.litros))} L</dd>
+        <dd>${formatOptionalNumber(entry.litros, " L")}</dd>
         <dt>Kilómetros realizados</dt>
-        <dd>${numberFormatter.format(Number(entry.kilometros_realizados))} km</dd>
+        <dd>${formatOptionalNumber(entry.kilometros_realizados, " km")}</dd>
         <dt>Pagado con crédito</dt>
         <dd>${entry.credito ? "Sí" : "No"}</dd>
       </dl>
@@ -355,7 +367,9 @@ export async function renderFuel(container, session, options = {}) {
             <button class="icon-button" id="cancel-fuel" type="button">Cerrar</button>
           </div>
           ${
-            latestEntry
+            latestEntry &&
+            latestEntry.kilometros !== null &&
+            latestEntry.kilometros !== undefined
               ? `<p class="fuel-form__hint">Último kilometraje registrado: <strong>${numberFormatter.format(Number(latestEntry.kilometros))} km</strong> (${formatDate(latestEntry.fecha_llenado)})</p>`
               : ""
           }
@@ -366,25 +380,25 @@ export async function renderFuel(container, session, options = {}) {
             </label>
             <label>
               Kilometraje actual
-              <input name="kilometros" type="number" min="0" step="1" inputmode="numeric" required autofocus value="${escapeHtml(entry?.kilometros ?? "")}" />
+              <input name="kilometros" type="number" min="0" step="1" inputmode="numeric" autofocus value="${escapeHtml(entry?.kilometros ?? "")}" />
             </label>
             <label>
               Total pagado (UYU)
-              <input name="precio" type="number" min="0" step="0.01" inputmode="decimal" required value="${escapeHtml(entry?.precio ?? "")}" />
+              <input name="precio" type="number" min="0" step="0.01" inputmode="decimal" value="${escapeHtml(entry?.precio ?? "")}" />
             </label>
             <label>
               Litros
-              <input name="litros" type="number" min="0.01" step="0.01" inputmode="decimal" required value="${escapeHtml(entry?.litros ?? "")}" />
+              <input name="litros" type="number" min="0.01" step="0.01" inputmode="decimal" value="${escapeHtml(entry?.litros ?? "")}" />
             </label>
             <label>
               Kilómetros realizados desde la carga anterior
-              <input name="kilometros_realizados" type="number" min="0" step="1" inputmode="numeric" required value="${escapeHtml(entry?.kilometros_realizados ?? "")}" />
+              <input name="kilometros_realizados" type="number" min="0" step="1" inputmode="numeric" value="${escapeHtml(entry?.kilometros_realizados ?? "")}" />
             </label>
             <label>
               Pagado con crédito
               <select name="credito">
-                <option value="false" ${!entry?.credito ? "selected" : ""}>No</option>
-                <option value="true" ${entry?.credito ? "selected" : ""}>Sí</option>
+                <option value="false" ${entry?.credito !== true ? "selected" : ""}>No</option>
+                <option value="true" ${entry?.credito === true ? "selected" : ""}>Sí</option>
               </select>
             </label>
             ${
@@ -430,10 +444,14 @@ export async function renderFuel(container, session, options = {}) {
       const submit = form.querySelector("[type='submit']");
       const formStatus = form.querySelector("#fuel-form-status");
       const values = Object.fromEntries(new FormData(form));
-      values.precio = Number(values.precio);
-      values.kilometros = Number(values.kilometros);
-      values.litros = Number(values.litros);
-      values.kilometros_realizados = Number(values.kilometros_realizados);
+      values.precio = values.precio === "" ? null : Number(values.precio);
+      values.kilometros =
+        values.kilometros === "" ? null : Number(values.kilometros);
+      values.litros = values.litros === "" ? null : Number(values.litros);
+      values.kilometros_realizados =
+        values.kilometros_realizados === ""
+          ? null
+          : Number(values.kilometros_realizados);
       values.credito = values.credito === "true";
       submit.disabled = true;
       formStatus.textContent = "Guardando...";

@@ -44,6 +44,12 @@ function formatDateTime(value) {
     : "—";
 }
 
+function formatOptionalCurrency(value) {
+  return value === null || value === undefined || value === ""
+    ? "—"
+    : currencyFormatter.format(Number(value));
+}
+
 function localDateValue() {
   const now = new Date();
   const offset = now.getTimezoneOffset() * 60_000;
@@ -66,7 +72,7 @@ function cardMarkup(transfer, session, profiles) {
     <article class="transfer-card ${pending ? "transfer-card--pending" : ""}">
       <div class="transfer-card__heading">
         <time datetime="${escapeHtml(transfer.fecha)}">${formatDate(transfer.fecha)}</time>
-        <strong>${currencyFormatter.format(Number(transfer.costo))}</strong>
+        <strong>${formatOptionalCurrency(transfer.costo)}</strong>
       </div>
       <p class="transfer-card__client">${escapeHtml(transfer.cliente)}</p>
       <p class="transfer-card__vehicle">${escapeHtml(transfer.vehiculo)}</p>
@@ -315,8 +321,15 @@ export async function renderTransfers(container, session, options = {}) {
   function openForm(transfer = null) {
     const editing = Boolean(transfer);
     const today = localDateValue();
-    const paymentOptions = paymentMethods
-      .map(
+    const paymentOptions = [
+      `<option value="" ${
+        editing &&
+        (transfer.medio_pago_id === null ||
+          transfer.medio_pago_id === undefined)
+          ? "selected"
+          : ""
+      }>Sin medio</option>`,
+      ...paymentMethods.map(
         (method) => `
           <option value="${method.id}" ${
             transfer
@@ -331,7 +344,7 @@ export async function renderTransfers(container, session, options = {}) {
           </option>
         `,
       )
-      .join("");
+    ].join("");
 
     formContainer.innerHTML = `
       <dialog class="app-dialog app-dialog--form" id="transfer-dialog" aria-labelledby="transfer-form-title">
@@ -347,27 +360,27 @@ export async function renderTransfers(container, session, options = {}) {
             </label>
             <label>
               Km / lugar de carga
-              <input name="km_carga" type="text" maxlength="150" required autofocus value="${escapeHtml(transfer?.km_carga ?? "")}" />
+              <input name="km_carga" type="text" maxlength="150" autofocus value="${escapeHtml(transfer?.km_carga ?? "")}" />
             </label>
             <label>
               Km / lugar de llegada
-              <input name="km_llegada" type="text" maxlength="150" required value="${escapeHtml(transfer?.km_llegada ?? "")}" />
+              <input name="km_llegada" type="text" maxlength="150" value="${escapeHtml(transfer?.km_llegada ?? "")}" />
             </label>
             <label>
               Cliente
-              <input name="cliente" type="text" maxlength="150" autocomplete="off" required value="${escapeHtml(transfer?.cliente ?? "")}" />
+              <input name="cliente" type="text" maxlength="150" autocomplete="off" value="${escapeHtml(transfer?.cliente ?? "")}" />
             </label>
             <label>
               Vehículo
-              <input name="vehiculo" type="text" maxlength="200" autocomplete="off" required value="${escapeHtml(transfer?.vehiculo ?? "")}" />
+              <input name="vehiculo" type="text" maxlength="200" autocomplete="off" value="${escapeHtml(transfer?.vehiculo ?? "")}" />
             </label>
             <label>
               Costo (UYU)
-              <input name="costo" type="number" min="0" step="0.01" inputmode="decimal" required value="${escapeHtml(transfer?.costo ?? "")}" />
+              <input name="costo" type="number" min="0" step="0.01" inputmode="decimal" value="${escapeHtml(transfer?.costo ?? "")}" />
             </label>
             <label>
               Medio de pago
-              <select name="medio_pago_id" required>${paymentOptions}</select>
+              <select name="medio_pago_id">${paymentOptions}</select>
             </label>
             ${
               editing
@@ -408,14 +421,6 @@ export async function renderTransfers(container, session, options = {}) {
       dialog.close("cancel");
     });
 
-    textFields.forEach((fieldName) => {
-      const input = form.elements.namedItem(fieldName);
-      input?.addEventListener("input", () => {
-        input.removeAttribute("aria-invalid");
-        input.setCustomValidity("");
-      });
-    });
-
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const submit = form.querySelector("[type='submit']");
@@ -424,20 +429,16 @@ export async function renderTransfers(container, session, options = {}) {
 
       for (const fieldName of textFields) {
         const trimmed = String(rawValues[fieldName] ?? "").trim();
-        rawValues[fieldName] = trimmed;
-        if (!trimmed) {
-          const input = form.elements.namedItem(fieldName);
-          input?.setAttribute("aria-invalid", "true");
-          formStatus.textContent = "Completa todos los campos de texto sin dejar solo espacios.";
-          input?.focus();
-          return;
-        }
+        rawValues[fieldName] = trimmed || null;
       }
 
       const values = {
         ...rawValues,
-        costo: Number(rawValues.costo),
-        medio_pago_id: Number(rawValues.medio_pago_id),
+        costo: rawValues.costo === "" ? null : Number(rawValues.costo),
+        medio_pago_id:
+          rawValues.medio_pago_id === ""
+            ? null
+            : Number(rawValues.medio_pago_id),
       };
 
       submit.disabled = true;
