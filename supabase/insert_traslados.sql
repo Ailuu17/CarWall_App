@@ -3,10 +3,10 @@
 --  * Nombre de tabla: traslados
 --  * "id" se omite (se asume default gen_random_uuid())
 --  * medio_pago_id: IDs reales de la tabla de medios de pago:
---      1 = Pendiente  2 = Taller  3 = Efectivo  4 = BROU  5 = Sin especificar
---      Planilla "Pago" (sin detalle) y "Canje" -> 5 (Sin especificar); celda vacia en la planilla -> 1 (Pendiente)
+--      1 = Pendiente  2 = Taller  3 = Efectivo  4 = BROU  5 = Sin especificar  6 = Canje
+--      Planilla "Pago" (sin detalle) -> 5 (Sin especificar); celda vacia en la planilla -> 1 (Pendiente)
 --  * "Km de salida" no existe en la tabla, no se carga. En las planillas sin "km de carga" (junio) se uso el origen como km_carga.
---  * Celdas vacias en km_* quedan como '' (son NOT NULL). Costo vacio (9/12/2025) = 0.
+--  * Celdas vacias en km_* quedan como '' (son NOT NULL --> ESTO CAMBIÓ, AHORA SON NULL). Costo vacio (9/12/2025) = 0.
 
 INSERT INTO traslados (fecha, km_carga, km_llegada, cliente, vehiculo, costo, medio_pago_id) VALUES
 -- Diciembre 2025

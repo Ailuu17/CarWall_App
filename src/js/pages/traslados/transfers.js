@@ -1,76 +1,22 @@
 import {
   archiveTransfer,
-  createTransfer,
   getPaymentMethods,
   getTransfers,
-  updateTransfer,
 } from "../../services/transfers.js";
-import {
-  auditActorLabel,
-  getProfilesByIds,
-} from "../../services/profiles.js";
+import { getProfilesByIds } from "../../services/profiles.js";
+import { auditDefinitionItemsMarkup } from "../../components/audit.js";
 import { showConfirmDialog } from "../../components/dialog.js";
-
-const currencyFormatter = new Intl.NumberFormat("es-UY", {
-  style: "currency",
-  currency: "UYU",
-});
-
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (character) => {
-    const entities = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    };
-
-    return entities[character];
-  });
-}
-
-function formatDate(value) {
-  if (!value) return "—";
-  const [year, month, day] = value.slice(0, 10).split("-");
-  return `${day}/${month}/${year}`;
-}
-
-function formatDateTime(value) {
-  return value
-    ? new Date(value).toLocaleString("es-UY", {
-        timeZone: "America/Montevideo",
-      })
-    : "—";
-}
-
-function formatOptionalCurrency(value) {
-  return value === null || value === undefined || value === ""
-    ? "—"
-    : currencyFormatter.format(Number(value));
-}
-
-function localDateValue() {
-  const now = new Date();
-  const offset = now.getTimezoneOffset() * 60_000;
-  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
-}
-
-function transferErrorMessage(error) {
-  if (["42703", "PGRST204"].includes(error.code)) {
-    return "No se encontró la columna de archivo lógico. Aplica la migración de Supabase supabase/migrations/20261208000000_add_archivado_to_traslados.sql y vuelve a cargar la página.";
-  }
-
-  return error.message || "Ocurrió un error inesperado al guardar el traslado.";
-}
+import { formatDate, formatOptionalCurrency } from "../../utils/format.js";
+import { escapeHtml } from "../../utils/html.js";
+import { openTransferForm, transferErrorMessage } from "./transferForm.js";
 
 function cardMarkup(transfer, session, profiles) {
   const payment = transfer.medios_pago?.medio ?? "Sin medio";
   const pending = payment === "Pendiente";
 
   return `
-    <article class="transfer-card ${pending ? "transfer-card--pending" : ""}">
-      <div class="transfer-card__heading">
+    <article class="record-card transfer-card ${pending ? "transfer-card--pending" : ""}">
+      <div class="record-card__heading">
         <time datetime="${escapeHtml(transfer.fecha)}">${formatDate(transfer.fecha)}</time>
         <strong>${formatOptionalCurrency(transfer.costo)}</strong>
       </div>
@@ -79,24 +25,17 @@ function cardMarkup(transfer, session, profiles) {
       <span class="payment-badge ${pending ? "payment-badge--pending" : ""}">
         ${escapeHtml(payment)}
       </span>
-      <details class="transfer-card__details">
+      <details class="record-card__details">
         <summary>Ver datos y auditoría</summary>
         <dl>
           <dt>Kilómetro/lugar de carga</dt>
           <dd>${escapeHtml(transfer.km_carga)}</dd>
           <dt>Kilómetro/lugar de llegada</dt>
           <dd>${escapeHtml(transfer.km_llegada)}</dd>
-          <dt>Creado por</dt>
-          <dd>${escapeHtml(auditActorLabel(transfer.creado_por, profiles, session))}</dd>
-          <dt>Fecha de creación</dt>
-          <dd>${escapeHtml(formatDateTime(transfer.creado_en))}</dd>
-          <dt>Modificado por</dt>
-          <dd>${escapeHtml(auditActorLabel(transfer.modificado_por, profiles, session))}</dd>
-          <dt>Fecha de modificación</dt>
-          <dd>${escapeHtml(formatDateTime(transfer.modificado_en))}</dd>
+          ${auditDefinitionItemsMarkup(transfer, profiles, session)}
         </dl>
       </details>
-      <div class="transfer-card__actions">
+      <div class="record-card__actions">
         <button class="secondary-button" type="button" data-action="edit" data-id="${escapeHtml(transfer.id)}">
           Editar
         </button>
@@ -118,18 +57,18 @@ export async function renderTransfers(container, session, options = {}) {
 
   container.innerHTML = `
     <section class="transfers">
-      <div class="transfers__heading">
+      <div class="page__heading">
         <div>
           <h1>Traslados</h1>
           <p>Consulta y administra los servicios realizados.</p>
         </div>
-        <button class="primary-button transfers__new" id="new-transfer" type="button">
+        <button class="primary-button page__new" id="new-transfer" type="button">
           Nuevo traslado
         </button>
       </div>
 
-      <div class="transfer-filters" aria-label="Buscar y filtrar traslados">
-        <label class="transfer-filters__search">
+      <div class="filter-panel transfer-filters" aria-label="Buscar y filtrar traslados">
+        <label class="filter-panel__search">
           Buscar
           <input id="transfer-search" type="search" placeholder="Cliente, vehículo o lugar" />
         </label>
@@ -169,14 +108,14 @@ export async function renderTransfers(container, session, options = {}) {
       </div>
 
       <div class="status-row">
-        <p class="transfers__status" id="transfer-status" role="status" aria-live="polite">
+        <p class="status-message" id="transfer-status" role="status" aria-live="polite">
           Cargando traslados...
         </p>
         <button class="secondary-button retry-button" id="transfer-retry" type="button" hidden>
           Reintentar
         </button>
       </div>
-      <div class="transfer-list" id="transfer-list"></div>
+      <div class="record-list" id="transfer-list"></div>
       <div id="transfer-form-container"></div>
     </section>
   `;
@@ -185,6 +124,7 @@ export async function renderTransfers(container, session, options = {}) {
   const retryButton = container.querySelector("#transfer-retry");
   const list = container.querySelector("#transfer-list");
   const formContainer = container.querySelector("#transfer-form-container");
+  const newButton = container.querySelector("#new-transfer");
   const paymentFilter = container.querySelector("#payment-filter");
   const search = container.querySelector("#transfer-search");
   const dateFrom = container.querySelector("#date-from");
@@ -195,10 +135,10 @@ export async function renderTransfers(container, session, options = {}) {
 
   if (paymentError) {
     status.textContent = `No se pudieron cargar los medios de pago: ${paymentError.message}`;
-    status.classList.add("transfers__status--error");
+    status.classList.add("status-message--error");
     retryButton.hidden = false;
     retryButton.onclick = () => renderTransfers(container, session, options);
-    container.querySelector("#new-transfer").disabled = true;
+    newButton.disabled = true;
     return;
   }
 
@@ -271,7 +211,7 @@ export async function renderTransfers(container, session, options = {}) {
       );
     });
 
-    status.classList.remove("transfers__status--error");
+    status.classList.remove("status-message--error");
     status.textContent = [
       `${filtered.length} ${filtered.length === 1 ? "traslado" : "traslados"}`,
       profileLoadWarning,
@@ -280,29 +220,26 @@ export async function renderTransfers(container, session, options = {}) {
       .join(" · ");
     list.innerHTML = filtered.length
       ? filtered.map((transfer) => cardMarkup(transfer, session, profiles)).join("")
-      : '<p class="transfer-list__empty">No hay traslados que coincidan con la búsqueda.</p>';
+      : '<p class="record-list__empty">No hay traslados que coincidan con la búsqueda.</p>';
   }
 
   async function refreshTransfers() {
     status.textContent = "Cargando traslados...";
-    status.classList.remove("transfers__status--error");
+    status.classList.remove("status-message--error");
     retryButton.hidden = true;
     const { data, error } = await getTransfers();
 
     if (error) {
       status.textContent = transferErrorMessage(error);
-      status.classList.add("transfers__status--error");
+      status.classList.add("status-message--error");
       retryButton.hidden = false;
       retryButton.onclick = () => refreshTransfers();
       list.innerHTML = "";
-      container.querySelector("#new-transfer").disabled = [
-        "42703",
-        "PGRST204",
-      ].includes(error.code);
+      newButton.disabled = ["42703", "PGRST204"].includes(error.code);
       return false;
     }
 
-    container.querySelector("#new-transfer").disabled = false;
+    newButton.disabled = false;
     transfers = data;
     const profileResult = await getProfilesByIds(
       transfers.flatMap((transfer) => [
@@ -319,153 +256,20 @@ export async function renderTransfers(container, session, options = {}) {
   }
 
   function openForm(transfer = null) {
-    const editing = Boolean(transfer);
-    const today = localDateValue();
-    const paymentOptions = [
-      `<option value="" ${
-        editing &&
-        (transfer.medio_pago_id === null ||
-          transfer.medio_pago_id === undefined)
-          ? "selected"
-          : ""
-      }>Sin medio</option>`,
-      ...paymentMethods.map(
-        (method) => `
-          <option value="${method.id}" ${
-            transfer
-              ? transfer.medio_pago_id === method.id
-                ? "selected"
-                : ""
-              : method.medio.toLocaleLowerCase("es-UY") === "pendiente"
-                ? "selected"
-                : ""
-          }>
-            ${escapeHtml(method.medio)}
-          </option>
-        `,
-      )
-    ].join("");
-
-    formContainer.innerHTML = `
-      <dialog class="app-dialog app-dialog--form" id="transfer-dialog" aria-labelledby="transfer-form-title">
-        <section class="transfer-form-card">
-          <div class="transfer-form-card__heading">
-            <h1 id="transfer-form-title">${editing ? "Editar traslado" : "Nuevo traslado"}</h1>
-            <button class="icon-button" id="cancel-transfer" type="button">Cerrar</button>
-          </div>
-          <form class="transfer-form" id="transfer-form">
-            <label>
-              Fecha
-              <input name="fecha" type="date" required value="${escapeHtml(transfer?.fecha ?? today)}" />
-            </label>
-            <label>
-              Km / lugar de carga
-              <input name="km_carga" type="text" maxlength="150" autofocus value="${escapeHtml(transfer?.km_carga ?? "")}" />
-            </label>
-            <label>
-              Km / lugar de llegada
-              <input name="km_llegada" type="text" maxlength="150" value="${escapeHtml(transfer?.km_llegada ?? "")}" />
-            </label>
-            <label>
-              Cliente
-              <input name="cliente" type="text" maxlength="150" autocomplete="off" value="${escapeHtml(transfer?.cliente ?? "")}" />
-            </label>
-            <label>
-              Vehículo
-              <input name="vehiculo" type="text" maxlength="200" autocomplete="off" value="${escapeHtml(transfer?.vehiculo ?? "")}" />
-            </label>
-            <label>
-              Costo (UYU)
-              <input name="costo" type="number" min="0" step="0.01" inputmode="decimal" value="${escapeHtml(transfer?.costo ?? "")}" />
-            </label>
-            <label>
-              Medio de pago
-              <select name="medio_pago_id">${paymentOptions}</select>
-            </label>
-            ${
-              editing
-                ? `
-                  <section class="transfer-audit" aria-label="Auditoría">
-                    <h3>Auditoría</h3>
-                    <p>Creado por: ${escapeHtml(auditActorLabel(transfer.creado_por, profiles, session))}</p>
-                    <p>Fecha de creación: ${escapeHtml(formatDateTime(transfer.creado_en))}</p>
-                    <p>Modificado por: ${escapeHtml(auditActorLabel(transfer.modificado_por, profiles, session))}</p>
-                    <p>Fecha de modificación: ${escapeHtml(formatDateTime(transfer.modificado_en))}</p>
-                  </section>
-                `
-                : ""
-            }
-            <p class="transfer-form__status" id="transfer-form-status" role="alert"></p>
-            <button class="primary-button transfer-form__submit" type="submit">
-              ${editing ? "Guardar cambios" : "Guardar traslado"}
-            </button>
-          </form>
-        </section>
-      </dialog>
-    `;
-
-    const dialog = formContainer.querySelector("#transfer-dialog");
-    const form = formContainer.querySelector("#transfer-form");
-    const textFields = ["km_carga", "km_llegada", "cliente", "vehiculo"];
-    let closedByPopstate = false;
-
-    container.querySelector("#new-transfer").hidden = true;
-    dialog.addEventListener("close", () => {
-      dialog.returnValue = "";
-      formContainer.innerHTML = "";
-      container.querySelector("#new-transfer").hidden = false;
-      onFormClose?.({ fromPopstate: closedByPopstate });
-    });
-
-    formContainer.querySelector("#cancel-transfer").addEventListener("click", () => {
-      dialog.close("cancel");
-    });
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const submit = form.querySelector("[type='submit']");
-      const formStatus = form.querySelector("#transfer-form-status");
-      const rawValues = Object.fromEntries(new FormData(form));
-
-      for (const fieldName of textFields) {
-        const trimmed = String(rawValues[fieldName] ?? "").trim();
-        rawValues[fieldName] = trimmed || null;
-      }
-
-      const values = {
-        ...rawValues,
-        costo: rawValues.costo === "" ? null : Number(rawValues.costo),
-        medio_pago_id:
-          rawValues.medio_pago_id === ""
-            ? null
-            : Number(rawValues.medio_pago_id),
-      };
-
-      submit.disabled = true;
-      formStatus.textContent = "Guardando...";
-
-      const result = editing
-        ? await updateTransfer(transfer.id, values, session.user.id)
-        : await createTransfer(values, session.user.id);
-
-      if (result.error) {
-        submit.disabled = false;
-        formStatus.textContent = transferErrorMessage(result.error);
-        return;
-      }
-
-      dialog.close("saved");
-      await refreshTransfers();
-    });
-
-    dialog.showModal();
-    onFormOpen?.(({ fromPopstate = false } = {}) => {
-      closedByPopstate = fromPopstate;
-      if (dialog.open) dialog.close("popstate");
+    openTransferForm({
+      formContainer,
+      newButton,
+      session,
+      transfer,
+      paymentMethods,
+      profiles,
+      onSaved: refreshTransfers,
+      onFormOpen,
+      onFormClose,
     });
   }
 
-  container.querySelector("#new-transfer").addEventListener("click", () => openForm());
+  newButton.addEventListener("click", () => openForm());
 
   [search, dateFrom, dateTo, paymentFilter, sortField, sortDirection].forEach(
     (control) => {
@@ -502,7 +306,7 @@ export async function renderTransfers(container, session, options = {}) {
       if (error) {
         button.disabled = false;
         status.textContent = `No se pudo archivar el traslado: ${transferErrorMessage(error)}`;
-        status.classList.add("transfers__status--error");
+        status.classList.add("status-message--error");
         return;
       }
 

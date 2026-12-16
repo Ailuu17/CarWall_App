@@ -568,3 +568,30 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 ### Validación
 
 - `npm run build` finalizó correctamente.
+
+
+## Sesión: 15/12/2026 - Arquitectura, división de código y CSS (Punto 4 de POR_REVISAR.md)
+
+### Avances realizados
+
+- Se crearon las utilidades compartidas en `src/js/utils/html.js` (`escapeHtml`) y `src/js/utils/format.js` (formateo de moneda UYU, conteos, números, fechas/horas y cálculo de fecha actual `localDateValue` / `toMontevideoDateValue` / `currentMonthRange` fijados explícitamente en `timeZone: "America/Montevideo"`).
+- Se extrajo la lógica de PWA (`initializePwa`, `renderPwaControls`) de `src/js/main.js` a `src/js/utils/pwa.js`.
+- Se extrajo el Dashboard (`renderDashboard`, métricas mensuales y edición inline del nombre visible) de `src/js/main.js` a `src/js/pages/dashboard/dashboard.js`.
+- Se creó el componente compartido `src/js/components/audit.js` (`auditDefinitionItemsMarkup` y `auditSectionMarkup`) para reutilizar el bloque de auditoría en Traslados y Combustible.
+- Se separaron los formularios modales de alta y edición de las vistas de listado/filtros: `src/js/pages/traslados/transferForm.js` (desde `transfers.js`) y `src/js/pages/combustible/fuelForm.js` (desde `fuel.js`).
+- Se refactorizaron los estilos repetidos de Traslados, Combustible e Historial en `src/css/main.css` bajo clases base compartidas (`.page`, `.page__heading`, `.filter-panel`, `.status-message`, `.record-list`, `.record-card`, `.form-card`, `.record-form`, `.audit-box`).
+- Se quitó `aria-live="polite"` de `<div id="app">` en `index.html`, manteniéndolo únicamente en las regiones de estado específicas.
+- Se marcaron los 5 ítems de la sección 4 como resueltos en `POR_REVISAR.md`.
+
+### Decisiones tomadas
+
+- Centralizar todas las conversiones de fecha actual y rango mensual en `America/Montevideo` dentro de `src/js/utils/format.js` para evitar inconsistencias según la zona horaria del dispositivo del usuario.
+- Mantener los estilos específicos de cada módulo (`.transfer-card--pending`, `.fuel-summary`, `.history-event--archived`, etc.) sobre las clases base compartidas en `src/css/main.css` para reducir duplicación sin alterar la apariencia visual.
+
+### Pendientes
+
+- Continuar con el Punto 5 de `POR_REVISAR.md` (restricciones SQL, estrategia de caché/offline en `public/sw.js` y herramientas de calidad).
+
+### Validación
+
+- `npm.cmd run build` finalizó correctamente (`✓ 65 modules transformed`, `✓ built in 978ms`).

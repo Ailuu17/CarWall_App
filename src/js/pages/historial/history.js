@@ -3,56 +3,16 @@ import {
   auditActorLabel,
   getProfilesByIds,
 } from "../../services/profiles.js";
-
-const dateTimeFormatter = new Intl.DateTimeFormat("es-UY", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-  timeZone: "America/Montevideo",
-});
-const numberFormatter = new Intl.NumberFormat("es-UY", {
-  maximumFractionDigits: 2,
-});
-const currencyFormatter = new Intl.NumberFormat("es-UY", {
-  style: "currency",
-  currency: "UYU",
-});
-const localDateFormatter = new Intl.DateTimeFormat("en", {
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  timeZone: "America/Montevideo",
-});
-
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (character) => {
-    const entities = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    };
-
-    return entities[character];
-  });
-}
+import {
+  formatCurrency,
+  formatDateTime,
+  formatNumber,
+  toMontevideoDateValue,
+} from "../../utils/format.js";
+import { escapeHtml } from "../../utils/html.js";
 
 function eventDateValue(value) {
-  if (!value) return "";
-  const parts = Object.fromEntries(
-    localDateFormatter
-      .formatToParts(new Date(value))
-      .map(({ type, value: partValue }) => [type, partValue]),
-  );
-  return `${parts.year}-${parts.month}-${parts.day}`;
-}
-
-function formatDateTime(value) {
-  return value ? dateTimeFormatter.format(new Date(value)) : "Fecha no disponible";
+  return value ? toMontevideoDateValue(value) : "";
 }
 
 function eventDescription(event) {
@@ -62,7 +22,7 @@ function eventDescription(event) {
       title: event.record.cliente || "Cliente no disponible",
       detail: [
         event.record.vehiculo,
-        currencyFormatter.format(Number(event.record.costo)),
+        formatCurrency(event.record.costo),
       ]
         .filter(Boolean)
         .join(" · "),
@@ -71,8 +31,8 @@ function eventDescription(event) {
 
   return {
     typeLabel: "Combustible",
-    title: `${numberFormatter.format(Number(event.record.kilometros))} km`,
-    detail: `${numberFormatter.format(Number(event.record.litros))} L · ${currencyFormatter.format(Number(event.record.precio))}`,
+    title: `${formatNumber(event.record.kilometros)} km`,
+    detail: `${formatNumber(event.record.litros)} L · ${formatCurrency(event.record.precio)}`,
   };
 }
 
@@ -81,7 +41,7 @@ function eventMarkup(event, session, profiles) {
   const isArchived = event.action === "Archivado";
 
   return `
-    <article class="history-event ${isArchived ? "history-event--archived" : ""}">
+    <article class="record-card history-event ${isArchived ? "history-event--archived" : ""}">
       <div class="history-event__heading">
         <div>
           <span class="history-event__type">${description.typeLabel}</span>
@@ -92,7 +52,7 @@ function eventMarkup(event, session, profiles) {
       <p class="history-event__detail">${escapeHtml(description.detail)}</p>
       <div class="history-event__meta">
         <span>${escapeHtml(auditActorLabel(event.actorId, profiles, session))}</span>
-        <time datetime="${escapeHtml(event.occurredAt)}">${escapeHtml(formatDateTime(event.occurredAt))}</time>
+        <time datetime="${escapeHtml(event.occurredAt)}">${escapeHtml(formatDateTime(event.occurredAt, "Fecha no disponible"))}</time>
       </div>
     </article>
   `;
@@ -130,13 +90,13 @@ function renderActorOptions(events, session, profiles) {
 export async function renderHistory(container, session) {
   container.innerHTML = `
     <section class="history">
-      <div class="history__heading">
+      <div class="page__heading">
         <div>
           <h1>Historial</h1>
           <p>Creaciones, modificaciones y archivos de traslados y cargas.</p>
         </div>
       </div>
-      <div class="history-filters" aria-label="Filtros del historial">
+      <div class="filter-panel history-filters" aria-label="Filtros del historial">
         <label>
           Tipo
           <select id="history-type">
@@ -161,14 +121,14 @@ export async function renderHistory(container, session) {
         </label>
       </div>
       <div class="status-row">
-        <p class="history__status" id="history-status" role="status" aria-live="polite">
+        <p class="status-message" id="history-status" role="status" aria-live="polite">
           Cargando historial...
         </p>
         <button class="secondary-button retry-button" id="history-retry" type="button" hidden>
           Reintentar
         </button>
       </div>
-      <div class="history-list" id="history-list"></div>
+      <div class="record-list" id="history-list"></div>
     </section>
   `;
 
@@ -185,7 +145,7 @@ export async function renderHistory(container, session) {
   const { data: events, error } = await getHistoryEvents();
   if (error) {
     status.textContent = `No se pudo cargar el historial: ${error.message}`;
-    status.classList.add("history__status--error");
+    status.classList.add("status-message--error");
     retryButton.hidden = false;
     retryButton.onclick = () => renderHistory(container, session);
     return;
@@ -212,7 +172,7 @@ export async function renderHistory(container, session) {
 
     list.innerHTML = visibleEvents.length
       ? visibleEvents.map((event) => eventMarkup(event, session, profiles)).join("")
-      : '<p class="history-list__empty">No hay eventos que coincidan con los filtros.</p>';
+      : '<p class="record-list__empty">No hay eventos que coincidan con los filtros.</p>';
     status.textContent = `${visibleEvents.length} ${visibleEvents.length === 1 ? "evento" : "eventos"}${profileWarning}`;
   }
 

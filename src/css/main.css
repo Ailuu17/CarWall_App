@@ -479,35 +479,35 @@ h1 {
   background: rgb(196 111 56 / 7%);
 }
 
-.transfers-page {
+.page {
   width: min(100%, 960px);
   margin: 0 auto;
   padding: 24px 16px;
 }
 
-.transfers__heading,
-.transfer-form-card__heading {
+.page__heading,
+.form-card__heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
 
-.transfers__heading h1,
-.transfer-form-card__heading h2 {
+.page__heading h1,
+.form-card__heading h2 {
   color: var(--carwall-blue);
 }
 
-.transfers__heading p {
+.page__heading p {
   margin: 8px 0 0;
   color: #52616b;
 }
 
-.transfers__new {
+.page__new {
   flex: 0 0 auto;
 }
 
-.transfer-filters {
+.filter-panel {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
@@ -519,8 +519,12 @@ h1 {
   box-shadow: var(--shadow-soft);
 }
 
-.transfer-filters label,
-.transfer-form label {
+.fuel-filters {
+  margin-top: 16px;
+}
+
+.filter-panel label,
+.record-form label {
   display: grid;
   gap: 6px;
   color: var(--carwall-blue);
@@ -528,10 +532,10 @@ h1 {
   font-weight: 700;
 }
 
-.transfer-filters input,
-.transfer-filters select,
-.transfer-form input,
-.transfer-form select {
+.filter-panel input,
+.filter-panel select,
+.record-form input,
+.record-form select {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
@@ -544,37 +548,37 @@ h1 {
     background-color 160ms ease;
 }
 
-.transfer-filters input:focus,
-.transfer-filters select:focus,
-.transfer-form input:focus,
-.transfer-form select:focus {
+.filter-panel input:focus,
+.filter-panel select:focus,
+.record-form input:focus,
+.record-form select:focus {
   border-color: var(--carwall-blue);
   outline: none;
   box-shadow: 0 0 0 4px rgb(29 52 85 / 12%);
 }
 
-.transfer-filters__search {
+.filter-panel__search {
   grid-column: 1 / -1;
 }
 
-.transfers__status {
+.status-message {
   min-height: 1.5em;
   margin: 12px 0;
   color: #52616b;
   font-weight: 700;
 }
 
-.transfers__status--error {
+.status-message--error {
   color: var(--error);
 }
 
-.transfer-list {
+.record-list {
   display: grid;
   gap: 12px;
 }
 
-.transfer-card,
-.transfer-form-card {
+.record-card,
+.form-card {
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -582,11 +586,7 @@ h1 {
   box-shadow: var(--shadow-card);
 }
 
-.transfer-card--pending {
-  border-left: 5px solid var(--warning);
-}
-
-.transfer-card__heading {
+.record-card__heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -594,9 +594,128 @@ h1 {
   color: #52616b;
 }
 
-.transfer-card__heading strong {
+.record-card__heading strong {
   color: var(--carwall-blue);
   font-size: 1.125rem;
+}
+
+.record-card__details {
+  margin-top: 14px;
+  color: #52616b;
+}
+
+.record-card__details summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  color: var(--carwall-blue);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.record-card__details summary:focus-visible {
+  border-radius: 8px;
+  outline: 3px solid rgb(29 52 85 / 20%);
+  outline-offset: 3px;
+}
+
+.record-card__details dl,
+.fuel-card__data {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+}
+
+.fuel-card__data {
+  margin-top: 14px;
+  color: #52616b;
+}
+
+.record-card__details dt,
+.fuel-card__data dt {
+  font-weight: 700;
+}
+
+.record-card__details dd,
+.fuel-card__data dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.record-card__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.record-card__actions button {
+  flex: 1;
+  min-height: 44px;
+}
+
+.record-list__empty {
+  padding: 24px 16px;
+  border-radius: 12px;
+  background: #fff;
+  color: #52616b;
+  text-align: center;
+}
+
+.form-card {
+  margin-top: 20px;
+  scroll-margin-top: 84px;
+}
+
+.form-card__heading {
+  margin-bottom: 16px;
+}
+
+.form-card__heading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.record-form {
+  display: grid;
+  gap: 14px;
+}
+
+.audit-box {
+  padding: 12px 14px;
+  border: 1px solid rgb(29 52 85 / 7%);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.audit-box h3 {
+  margin: 0 0 8px;
+  color: var(--carwall-blue);
+}
+
+.audit-box p {
+  margin: 6px 0;
+  font-size: 0.875rem;
+}
+
+.record-form__status {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--error);
+}
+
+.record-form__submit {
+  position: sticky;
+  bottom: 82px;
+  z-index: 5;
+  width: 100%;
+  box-shadow: 0 6px 18px rgb(29 52 85 / 20%);
+}
+
+.transfer-card--pending {
+  border-left: 5px solid var(--warning);
 }
 
 .transfer-card__client {
@@ -626,55 +745,6 @@ h1 {
   color: #775900;
 }
 
-.transfer-card__details {
-  margin-top: 14px;
-  color: #52616b;
-}
-
-.transfer-card__details summary {
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  color: var(--carwall-blue);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.transfer-card__details summary:focus-visible,
-.fuel-card__details summary:focus-visible {
-  border-radius: 8px;
-  outline: 3px solid rgb(29 52 85 / 20%);
-  outline-offset: 3px;
-}
-
-.transfer-card__details dl {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 8px;
-  margin: 12px 0 0;
-  font-size: 0.875rem;
-}
-
-.transfer-card__details dt {
-  font-weight: 700;
-}
-
-.transfer-card__details dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.transfer-card__actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.transfer-card__actions button {
-  flex: 1;
-  min-height: 44px;
-}
-
 .archive-button {
   padding: 10px 14px;
   border: 1px solid #e8c5c5;
@@ -689,93 +759,6 @@ h1 {
 .archive-button:disabled {
   cursor: wait;
   opacity: 0.65;
-}
-
-.transfer-list__empty {
-  padding: 24px 16px;
-  border-radius: 12px;
-  background: #fff;
-  color: #52616b;
-  text-align: center;
-}
-
-.transfer-form-card {
-  margin-top: 20px;
-  scroll-margin-top: 84px;
-}
-
-.transfer-form-card__heading {
-  margin-bottom: 16px;
-}
-
-.transfer-form-card__heading h2 {
-  margin: 0;
-  font-size: 1.25rem;
-}
-
-.transfer-form {
-  display: grid;
-  gap: 14px;
-}
-
-.transfer-audit {
-  padding: 12px 14px;
-  border: 1px solid rgb(29 52 85 / 7%);
-  border-radius: 12px;
-  background: var(--surface);
-  overflow-wrap: anywhere;
-}
-
-.transfer-audit h3 {
-  margin: 0 0 8px;
-  color: var(--carwall-blue);
-}
-
-.transfer-audit p {
-  margin: 6px 0;
-  font-size: 0.875rem;
-}
-
-.transfer-form__status {
-  min-height: 1.5em;
-  margin: 0;
-  color: var(--error);
-}
-
-.transfer-form__submit {
-  position: sticky;
-  bottom: 82px;
-  z-index: 5;
-  width: 100%;
-  box-shadow: 0 6px 18px rgb(29 52 85 / 20%);
-}
-
-.fuel-page {
-  width: min(100%, 960px);
-  margin: 0 auto;
-  padding: 24px 16px;
-}
-
-.fuel__heading,
-.fuel-form-card__heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.fuel__heading h1,
-.fuel-form-card__heading h2 {
-  color: var(--carwall-blue);
-}
-
-.fuel__heading p {
-  margin: 8px 0 0;
-  color: #52616b;
-}
-
-.fuel__new {
-  flex: 0 0 auto;
 }
 
 .fuel-summary {
@@ -797,279 +780,6 @@ h1 {
   color: var(--carwall-blue);
   font-size: 1.125rem;
   text-align: right;
-}
-
-.fuel-filters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 16px 0;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: var(--shadow-soft);
-}
-
-.fuel-filters label,
-.fuel-form label {
-  display: grid;
-  gap: 6px;
-  color: var(--carwall-blue);
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
-.fuel-filters input,
-.fuel-filters select,
-.fuel-form input,
-.fuel-form select {
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-  color: var(--ink);
-  font: inherit;
-  transition: border-color 160ms ease, box-shadow 160ms ease,
-    background-color 160ms ease;
-}
-
-.fuel-filters input:focus,
-.fuel-filters select:focus,
-.fuel-form input:focus,
-.fuel-form select:focus {
-  border-color: var(--carwall-blue);
-  outline: none;
-  box-shadow: 0 0 0 4px rgb(29 52 85 / 12%);
-}
-
-.fuel-filters__search {
-  grid-column: 1 / -1;
-}
-
-.fuel__status {
-  min-height: 1.5em;
-  margin: 12px 0;
-  color: #52616b;
-  font-weight: 700;
-}
-
-.fuel__status--error {
-  color: var(--error);
-}
-
-.fuel-list {
-  display: grid;
-  gap: 12px;
-}
-
-.fuel-card,
-.fuel-form-card {
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-}
-
-.fuel-card__heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  color: #52616b;
-}
-
-.fuel-card__heading strong {
-  color: var(--carwall-blue);
-  font-size: 1.125rem;
-}
-
-.fuel-card__data,
-.fuel-card__details dl {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 8px;
-  margin: 14px 0 0;
-  color: #52616b;
-  font-size: 0.875rem;
-}
-
-.fuel-card__data dt,
-.fuel-card__details dt {
-  font-weight: 700;
-}
-
-.fuel-card__data dd,
-.fuel-card__details dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.fuel-card__details {
-  margin-top: 14px;
-  color: #52616b;
-}
-
-.fuel-card__details summary {
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  color: var(--carwall-blue);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.fuel-card__actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.fuel-card__actions button {
-  flex: 1;
-  min-height: 44px;
-}
-
-.fuel-list__empty {
-  padding: 24px 16px;
-  border-radius: 12px;
-  background: #fff;
-  color: #52616b;
-  text-align: center;
-}
-
-.fuel-form-card {
-  margin-top: 20px;
-  scroll-margin-top: 84px;
-}
-
-.fuel-form-card__heading {
-  margin-bottom: 16px;
-}
-
-.fuel-form-card__heading h2 {
-  margin: 0;
-  font-size: 1.25rem;
-}
-
-.fuel-form {
-  display: grid;
-  gap: 14px;
-}
-
-.fuel-audit {
-  padding: 12px 14px;
-  border: 1px solid rgb(29 52 85 / 7%);
-  border-radius: 12px;
-  background: var(--surface);
-  overflow-wrap: anywhere;
-}
-
-.fuel-audit h3 {
-  margin: 0 0 8px;
-  color: var(--carwall-blue);
-}
-
-.fuel-audit p {
-  margin: 6px 0;
-  font-size: 0.875rem;
-}
-
-.fuel-form__status {
-  min-height: 1.5em;
-  margin: 0;
-  color: var(--error);
-}
-
-.fuel-form__submit {
-  position: sticky;
-  bottom: 82px;
-  z-index: 5;
-  width: 100%;
-  box-shadow: 0 6px 18px rgb(29 52 85 / 20%);
-}
-
-.history-page {
-  width: min(100%, 960px);
-  margin: 0 auto;
-  padding: 24px 16px;
-}
-
-.history__heading h1 {
-  color: var(--carwall-blue);
-}
-
-.history__heading p {
-  margin: 8px 0 0;
-  color: #52616b;
-}
-
-.history-filters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 24px 0 16px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: var(--shadow-soft);
-}
-
-.history-filters label {
-  display: grid;
-  gap: 6px;
-  color: var(--carwall-blue);
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
-.history-filters input,
-.history-filters select {
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-  color: var(--ink);
-  font: inherit;
-  transition: border-color 160ms ease, box-shadow 160ms ease,
-    background-color 160ms ease;
-}
-
-.history-filters input:focus,
-.history-filters select:focus {
-  border-color: var(--carwall-blue);
-  outline: none;
-  box-shadow: 0 0 0 4px rgb(29 52 85 / 12%);
-}
-
-.history__status {
-  min-height: 1.5em;
-  margin: 12px 0;
-  color: #52616b;
-  font-weight: 700;
-}
-
-.history__status--error {
-  color: var(--error);
-}
-
-.history-list {
-  display: grid;
-  gap: 12px;
-}
-
-.history-event {
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--card);
-  box-shadow: var(--shadow-card);
 }
 
 .history-event__heading,
@@ -1118,20 +828,8 @@ h1 {
   font-weight: 700;
 }
 
-.history-list__empty {
-  padding: 24px 16px;
-  border-radius: 12px;
-  background: #fff;
-  color: #52616b;
-  text-align: center;
-}
-
 @media (min-width: 700px) {
-  .transfer-filters {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .fuel-filters {
+  .filter-panel {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
@@ -1139,20 +837,13 @@ h1 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .transfer-form {
+  .record-form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .fuel-form {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .transfer-form__status,
-  .transfer-form__submit,
-  .transfer-audit,
-  .fuel-form__status,
-  .fuel-form__submit,
-  .fuel-audit {
+  .record-form__status,
+  .record-form__submit,
+  .audit-box {
     grid-column: 1 / -1;
   }
 }
@@ -1168,33 +859,16 @@ h1 {
     padding: 28px 20px 24px;
   }
 
-  .dashboard {
+  .dashboard,
+  .page {
     padding-top: 20px;
   }
 
-  .transfers-page {
-    padding-top: 20px;
-  }
-
-  .fuel-page {
-    padding-top: 20px;
-  }
-
-  .history-page {
-    padding-top: 20px;
-  }
-
-  .transfer-form__submit,
-  .fuel-form__submit {
+  .record-form__submit {
     position: static;
   }
 
-  .transfers__heading {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .fuel__heading {
+  .page__heading {
     align-items: stretch;
     flex-direction: column;
   }
@@ -1249,9 +923,7 @@ h1 {
 }
 
 .dashboard__status-row .dashboard__status,
-.status-row .transfers__status,
-.status-row .fuel__status,
-.status-row .history__status {
+.status-row .status-message {
   margin: 0;
 }
 
@@ -1321,15 +993,13 @@ dialog::backdrop {
   margin-top: 20px;
 }
 
-.app-dialog--form .transfer-form-card,
-.app-dialog--form .fuel-form-card {
+.app-dialog--form .form-card {
   margin: 0;
   box-shadow: none;
   border-radius: 0;
 }
 
-.transfer-form-card__heading h1,
-.fuel-form-card__heading h1 {
+.form-card__heading h1 {
   margin: 0;
   font-size: 1.25rem;
   color: var(--carwall-blue);

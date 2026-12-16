@@ -64,19 +64,18 @@
 
 ## 4. Arquitectura, división de código y CSS
 
-- [ ] **Extraer utilidades compartidas a `src/js/utils/` (carpeta actualmente vacía)**
-  - Crear utilidades únicas para `escapeHtml`, formateo de moneda UYU, formateo de números, formateo de fecha/hora y cálculo de fecha actual.
-  - Unificar `localDateValue()` (`transfers.js` y `fuel.js`) para que use explícitamente `timeZone: "America/Montevideo"` igual que `main.js` y `history.js`, en lugar de depender de la zona horaria del dispositivo.
-- [ ] **Extraer lógica de Dashboard y PWA fuera de `src/js/main.js`**
-  - Mover el Dashboard a `src/js/pages/dashboard/` (carpeta actualmente vacía).
-  - Mover el registro del Service Worker, prompt de instalación y estado online/offline a un módulo dedicado (ej. `src/js/utils/pwa.js`).
-- [ ] **Extraer componentes reutilizables a `src/js/components/` (carpeta actualmente vacía)**
-  - Crear componente compartido para el bloque de auditoría (`Creado por / Modificado por`) usado tanto en `transfers.js` como en `fuel.js`.
-  - Dividir `transfers.js` (440 líneas) y `fuel.js` (423 líneas) separando listado/filtros del formulario de alta/edición.
-- [ ] **Refactorizar estilos repetidos en `src/css/main.css` (1033 líneas)**
-  - Unificar clases duplicadas entre `.transfer-*`, `.fuel-*` y `.history-*` en clases base compartidas (`.page`, `.filter-panel`, `.record-card`, `.form-card`, `.audit-box`, `.status-message`).
-- [ ] **Corregir `aria-live="polite"` en `index.html`**
-  - Quitar `aria-live="polite"` de `<div id="app">` (`index.html` línea 21) y mantenerlo únicamente en las regiones de estado específicas (`#dashboard-status`, `#transfer-status`, etc.).
+- [x] **Extraer utilidades compartidas a `src/js/utils/`**
+  - Creados `src/js/utils/html.js` (`escapeHtml`) y `src/js/utils/format.js` (formateo de moneda UYU, conteo/números, fechas/horas y `localDateValue()` / `currentMonthRange()` usando explícitamente `timeZone: "America/Montevideo"`).
+- [x] **Extraer lógica de Dashboard y PWA fuera de `src/js/main.js`**
+  - Movido el Dashboard a `src/js/pages/dashboard/dashboard.js`.
+  - Movido el registro del Service Worker, prompt de instalación y estado online/offline a `src/js/utils/pwa.js`.
+- [x] **Extraer componentes reutilizables a `src/js/components/`**
+  - Creado `src/js/components/audit.js` para compartir el bloque de auditoría (`auditDefinitionItemsMarkup` y `auditSectionMarkup`) entre Traslados y Combustible.
+  - Divididos `src/js/pages/traslados/transfers.js` y `src/js/pages/combustible/fuel.js` extrayendo sus formularios a `src/js/pages/traslados/transferForm.js` y `src/js/pages/combustible/fuelForm.js`.
+- [x] **Refactorizar estilos repetidos en `src/css/main.css`**
+  - Unificadas las clases duplicadas entre `.transfer-*`, `.fuel-*` y `.history-*` en clases base compartidas (`.page`, `.filter-panel`, `.record-list`, `.record-card`, `.form-card`, `.audit-box`, `.status-message`).
+- [x] **Corregir `aria-live="polite"` en `index.html`**
+  - Eliminado `aria-live="polite"` de `<div id="app">` en `index.html`, manteniéndolo únicamente en las regiones de estado específicas (`#dashboard-status`, `#transfer-status`, `#fuel-status`, `#history-status`, `#profile-name-status`, `#pwa-online-status`, etc.).
 
 ---
 
