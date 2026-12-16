@@ -92,3 +92,31 @@
   - Agregada validación previa de conectividad (`!navigator.onLine`) y detección de errores de red (`isOfflineError`) en altas, ediciones, archivado y actualización de nombre visible para avisar claramente al usuario cuando intenta guardar sin conexión (la cola offline con IndexedDB queda evaluada como mejora futura si se requiere registrar sin señal).
 - [x] **Agregar herramientas básicas de calidad (linter y tests)**
   - Incorporados `eslint` (`eslint.config.js`) y `vitest` (`tests/format.test.js`, `tests/html-and-pwa.test.js`) con scripts `lint`, `test` y `test:run` en `package.json`, cubriendo utilidades de fechas `America/Montevideo`, formateo de montos/números, `escapeHtml` y detección de errores offline.
+
+---
+
+## 6. Bugs e inconsistencias detectadas en revisión final (15/12/2026)
+
+- [ ] **Corregir visualización de campos opcionales `null` en Historial (`src/js/pages/historial/history.js`)**
+  - En `eventDescription()`, `formatCurrency(event.record.costo)` y `formatNumber(...)` sobre `kilometros` y `litros` muestran ceros ficticios (`$ 0,00`, `0 km`, `0 L`) cuando el campo es `null`; debe mostrarse `—` u omitir el dato faltante.
+- [ ] **Corregir visualización y diálogo de archivo con `null` en Traslados (`src/js/pages/traslados/transfers.js`)**
+  - En `cardMarkup()`, mostrar `—` cuando `cliente`, `vehiculo`, `km_carga` o `km_llegada` sean `null` (consistente con `costo` y Combustible).
+  - En la confirmación de archivado, evitar el mensaje `"¿Archivar el traslado de null?"` cuando `transfer.cliente` es `null`.
+- [ ] **Corregir ordenamiento numérico con valores `null` (`src/js/pages/traslados/transfers.js` y `src/js/pages/combustible/fuel.js`)**
+  - Al ordenar por `costo`, `kilometros`, `precio`, `litros` o `kilometros_realizados`, `Number(null)` se evalúa como `0`, mezclando registros sin dato con valores reales bajos; colocar los `null` al final o separarlos explícitamente.
+- [ ] **Filtrar `kilometros !== null` en `latestFuelEntry()` (`src/js/pages/combustible/fuel.js`)**
+  - Considerar únicamente cargas con `kilometros` registrado al buscar la referencia de último kilometraje para el formulario de nueva carga.
+- [ ] **Evitar aviso `"Conexión restaurada"` al iniciar con conexión (`src/js/utils/pwa.js`)**
+  - En `initializePwa()`, mostrar el banner solo si al iniciar no hay conexión (`!navigator.onLine`), y mostrar `"Conexión restaurada"` únicamente al volver de un estado offline.
+- [ ] **Limpiar comentarios e inconsistencias menores en SQL y documentación**
+  - Actualizar los comentarios antiguos de `modificado_en` en `supabase/BaseDeDatos.sql` (ahora lo asigna el trigger `set_audit_fields()`) y evaluar quitar el `UPDATE public.traslados` de limpieza del script base.
+  - Alinear la referencia a `Logo_CarWall.png` en `PROJECT_CONTEXT.md` con los activos reales en `public/assets/` (`logo_circular.png` y `logo_cuadrado.jpg`).
+
+---
+
+## 7. Mejoras de estructura y pruebas (Revisión final 15/12/2026)
+
+- [ ] **Extraer helper compartido de paginación en `src/js/services/`**
+  - Unificar el bucle `for (let from = 0; ; from += pageSize)` repetido en `getTransfers()`, `getFuelEntries()` y `getAllRecords()` (`history.js`) en una función reutilizable (por ejemplo `fetchAllPages`).
+- [ ] **Ampliar pruebas unitarias para casos con `null` y lógica de módulos**
+  - Agregar tests en `tests/` para `history.js` (construcción de eventos y formato con campos `null` / archivados) y para la normalización de datos en `transferForm.js` y `fuelForm.js`.
