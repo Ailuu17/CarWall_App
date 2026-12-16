@@ -42,7 +42,6 @@ export async function updateTransfer(id, values, userId) {
     .update({
       ...values,
       modificado_por: userId,
-      modificado_en: new Date().toISOString(),
     })
     .eq("id", id)
     .eq("archivado", false)
@@ -56,7 +55,6 @@ export async function archiveTransfer(id, userId) {
     .update({
       archivado: true,
       modificado_por: userId,
-      modificado_en: new Date().toISOString(),
     })
     .eq("id", id)
     .eq("archivado", false)

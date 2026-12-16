@@ -1,5 +1,25 @@
 let deferredInstallPrompt = null;
 
+export const OFFLINE_MUTATION_MESSAGE =
+  "Sin conexión a internet. Conéctate para guardar o modificar registros.";
+
+/**
+ * Indica si un error corresponde a falta de conectividad o fallo de red.
+ */
+export function isOfflineError(error) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return true;
+  }
+
+  const text = `${error?.message ?? ""} ${error?.details ?? ""}`.toLowerCase();
+  return (
+    text.includes("failed to fetch") ||
+    text.includes("networkerror") ||
+    text.includes("network request failed") ||
+    text.includes("load failed")
+  );
+}
+
 /**
  * Inserta el botón de instalación PWA en la cabecera si corresponde.
  */

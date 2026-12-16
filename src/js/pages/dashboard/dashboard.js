@@ -5,6 +5,7 @@ import {
   formatCount,
   formatCurrency,
 } from "../../utils/format.js";
+import { isOfflineError, OFFLINE_MUTATION_MESSAGE } from "../../utils/pwa.js";
 import { escapeHtml } from "../../utils/html.js";
 
 function resolveDisplayName(session, profileDisplayName) {
@@ -161,6 +162,12 @@ function setupProfileEditor(container, session, initialDisplayName, onProfileNam
       return;
     }
 
+    if (!navigator.onLine) {
+      status.textContent = OFFLINE_MUTATION_MESSAGE;
+      status.classList.add("dashboard__name-status--error");
+      return;
+    }
+
     const submitButton = form.querySelector(".dashboard__name-save");
     submitButton.disabled = true;
     cancelButton.disabled = true;
@@ -176,7 +183,9 @@ function setupProfileEditor(container, session, initialDisplayName, onProfileNam
     cancelButton.disabled = false;
 
     if (error) {
-      status.textContent = `No se pudo guardar: ${error.message}`;
+      status.textContent = isOfflineError(error)
+        ? OFFLINE_MUTATION_MESSAGE
+        : `No se pudo guardar: ${error.message}`;
       status.classList.add("dashboard__name-status--error");
       return;
     }

@@ -15,6 +15,7 @@ import {
 } from "../../utils/format.js";
 import { escapeHtml } from "../../utils/html.js";
 import { fuelErrorMessage, openFuelForm } from "./fuelForm.js";
+import { OFFLINE_MUTATION_MESSAGE } from "../../utils/pwa.js";
 
 function cardMarkup(entry, session, profiles) {
   return `
@@ -326,6 +327,12 @@ export async function renderFuel(container, session, options = {}) {
         destructive: true,
       });
       if (!confirmed) return;
+
+      if (!navigator.onLine) {
+        status.textContent = OFFLINE_MUTATION_MESSAGE;
+        status.classList.add("status-message--error");
+        return;
+      }
 
       button.disabled = true;
       const { error } = await archiveFuelEntry(entry.id, session.user.id);

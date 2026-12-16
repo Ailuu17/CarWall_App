@@ -6,8 +6,13 @@ import {
   localDateValue,
 } from "../../utils/format.js";
 import { escapeHtml } from "../../utils/html.js";
+import { isOfflineError, OFFLINE_MUTATION_MESSAGE } from "../../utils/pwa.js";
 
 export function fuelErrorMessage(error) {
+  if (isOfflineError(error)) {
+    return OFFLINE_MUTATION_MESSAGE;
+  }
+
   if (["42703", "PGRST204"].includes(error.code)) {
     if (
       `${error.message} ${error.details ?? ""}`
@@ -123,6 +128,11 @@ export function openFuelForm({
         ? null
         : Number(values.kilometros_realizados);
     values.credito = values.credito === "true";
+
+    if (!navigator.onLine) {
+      formStatus.textContent = OFFLINE_MUTATION_MESSAGE;
+      return;
+    }
 
     submit.disabled = true;
     formStatus.textContent = "Guardando...";

@@ -2,8 +2,13 @@ import { createTransfer, updateTransfer } from "../../services/transfers.js";
 import { auditSectionMarkup } from "../../components/audit.js";
 import { localDateValue } from "../../utils/format.js";
 import { escapeHtml } from "../../utils/html.js";
+import { isOfflineError, OFFLINE_MUTATION_MESSAGE } from "../../utils/pwa.js";
 
 export function transferErrorMessage(error) {
+  if (isOfflineError(error)) {
+    return OFFLINE_MUTATION_MESSAGE;
+  }
+
   if (["42703", "PGRST204"].includes(error.code)) {
     return "No se encontró la columna de archivo lógico. Aplica la migración de Supabase supabase/migrations/20261208000000_add_archivado_to_traslados.sql y vuelve a cargar la página.";
   }
@@ -131,6 +136,11 @@ export function openTransferForm({
       medio_pago_id:
         rawValues.medio_pago_id === "" ? null : Number(rawValues.medio_pago_id),
     };
+
+    if (!navigator.onLine) {
+      formStatus.textContent = OFFLINE_MUTATION_MESSAGE;
+      return;
+    }
 
     submit.disabled = true;
     formStatus.textContent = "Guardando...";

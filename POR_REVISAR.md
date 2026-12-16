@@ -81,14 +81,14 @@
 
 ## 5. Base de datos, PWA y calidad a mediano plazo
 
-- [ ] **Reforzar restricciones y políticas en SQL (`supabase/BaseDeDatos.sql` y nueva migración si aplica)**
-  - Agregar `CHECK (char_length(btrim(...)) > 0)` en campos de texto obligatorios de `traslados`.
-  - Agregar `CHECK (kilometros >= 0)` y `CHECK (kilometros_realizados >= 0)` en `combustible`.
-  - Agregar `WITH CHECK (true)` explícito en las políticas `FOR UPDATE` de `traslados` y `combustible`.
-  - Evaluar triggers `BEFORE INSERT OR UPDATE` en PostgreSQL para `creado_en`, `creado_por`, `modificado_en` y `modificado_por` para no depender del reloj del dispositivo del usuario.
-- [ ] **Mejorar estrategia de caché y manejo de errores en `public/sw.js`**
-  - Manejar `.catch()` cuando falla la red para recursos no cacheados (líneas 65-71).
-  - Definir estrategia de limpieza/versionado de assets compilados por Vite (para no acumular bundles viejos en `carwall-shell-v1` tras cada deploy).
-  - Avisar claramente al usuario cuando intenta guardar/editar sin conexión (o evaluar cola offline con IndexedDB a futuro si se requiere registrar viajes sin señal).
-- [ ] **Agregar herramientas básicas de calidad (linter y tests)**
-  - Evaluar incorporar `eslint` y tests unitarios (ej. `vitest`) para utilidades de fechas `America/Montevideo`, filtros, ordenamientos y cálculos de montos antes de sumar módulos futuros (facturación, exportación PDF/Excel).
+- [x] **Reforzar restricciones y políticas en SQL (`supabase/BaseDeDatos.sql` y nueva migración si aplica)**
+  - Agregados `CHECK (... IS NULL OR char_length(btrim(...)) > 0)` en `km_carga`, `km_llegada`, `cliente` y `vehiculo` de `traslados` (permitiendo `NULL` en campos opcionales y rechazando cadenas de solo espacios).
+  - Agregados `CHECK (kilometros >= 0)` y `CHECK (kilometros_realizados >= 0)` en `combustible`.
+  - Agregado `WITH CHECK (true)` explícito en las políticas `FOR UPDATE` de `traslados` y `combustible`.
+  - Implementada la función trigger `public.set_audit_fields()` (`BEFORE INSERT OR UPDATE`) en `traslados` y `combustible` para fijar `creado_en`, `creado_por`, `modificado_en` y `modificado_por` en el servidor sin depender del reloj del dispositivo (y creada la migración `supabase/migrations/20261215000000_reinforce_constraints_rls_and_audit_triggers.sql`).
+- [x] **Mejorar estrategia de caché y manejo de errores en `public/sw.js`**
+  - Agregado manejo de errores (`.catch(() => Response.error())`) en `public/sw.js` para recursos no cacheados cuando falla la red.
+  - Separada la caché del shell (`carwall-shell-v2`) y de bundles compilados por Vite (`carwall-assets-v2`) con poda automática (`MAX_ASSET_CACHE_ENTRIES = 30`) y limpieza de cachés obsoletas en `activate`.
+  - Agregada validación previa de conectividad (`!navigator.onLine`) y detección de errores de red (`isOfflineError`) en altas, ediciones, archivado y actualización de nombre visible para avisar claramente al usuario cuando intenta guardar sin conexión (la cola offline con IndexedDB queda evaluada como mejora futura si se requiere registrar sin señal).
+- [x] **Agregar herramientas básicas de calidad (linter y tests)**
+  - Incorporados `eslint` (`eslint.config.js`) y `vitest` (`tests/format.test.js`, `tests/html-and-pwa.test.js`) con scripts `lint`, `test` y `test:run` en `package.json`, cubriendo utilidades de fechas `America/Montevideo`, formateo de montos/números, `escapeHtml` y detección de errores offline.

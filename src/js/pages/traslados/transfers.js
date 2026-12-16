@@ -9,6 +9,7 @@ import { showConfirmDialog } from "../../components/dialog.js";
 import { formatDate, formatOptionalCurrency } from "../../utils/format.js";
 import { escapeHtml } from "../../utils/html.js";
 import { openTransferForm, transferErrorMessage } from "./transferForm.js";
+import { OFFLINE_MUTATION_MESSAGE } from "../../utils/pwa.js";
 
 function cardMarkup(transfer, session, profiles) {
   const payment = transfer.medios_pago?.medio ?? "Sin medio";
@@ -299,6 +300,12 @@ export async function renderTransfers(container, session, options = {}) {
         destructive: true,
       });
       if (!confirmed) return;
+
+      if (!navigator.onLine) {
+        status.textContent = OFFLINE_MUTATION_MESSAGE;
+        status.classList.add("status-message--error");
+        return;
+      }
 
       button.disabled = true;
       const { error } = await archiveTransfer(transfer.id, session.user.id);

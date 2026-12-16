@@ -595,3 +595,36 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 ### Validación
 
 - `npm.cmd run build` finalizó correctamente (`✓ 65 modules transformed`, `✓ built in 978ms`).
+
+## Sesión: 15/12/2026 - Base de datos, PWA y calidad (Punto 5 de POR_REVISAR.md)
+
+### Avances realizados
+
+- **Base de datos y migración SQL (`supabase/BaseDeDatos.sql` y `supabase/migrations/20261215000000_reinforce_constraints_rls_and_audit_triggers.sql`)**:
+  - Se agregaron restricciones `CHECK (... IS NULL OR char_length(btrim(...)) > 0)` en `km_carga`, `km_llegada`, `cliente` y `vehiculo` de `traslados` (limpiando previamente posibles cadenas de solo espacios).
+  - Se agregaron restricciones `CHECK (kilometros >= 0)` y `CHECK (kilometros_realizados >= 0)` en `combustible`.
+  - Se añadió `WITH CHECK (true)` explícito en las políticas `FOR UPDATE` de `traslados` y `combustible`.
+  - Se creó la función trigger `public.set_audit_fields()` (`BEFORE INSERT OR UPDATE`) aplicada a `traslados` y `combustible` para asignar `creado_en`, `creado_por`, `modificado_en` y `modificado_por` desde PostgreSQL y `auth.uid()`, y se retiró el envío de `modificado_en` desde el cliente en `src/js/services/transfers.js` y `src/js/services/fuel.js`.
+- **Service Worker y manejo offline (`public/sw.js` y `src/js/utils/pwa.js`)**:
+  - Se añadió manejo explícito de errores de red (`Response.error()`) para recursos no cacheados.
+  - Se separó la caché del shell (`carwall-shell-v2`) de la caché de bundles de Vite (`carwall-assets-v2`) con límite de 30 entradas (`trimCache`) y limpieza de cachés anteriores en `activate`.
+  - Se incorporaron `OFFLINE_MUTATION_MESSAGE` e `isOfflineError` en `src/js/utils/pwa.js`, aplicados al guardar, editar, archivar o actualizar el nombre visible en `transferForm.js`, `fuelForm.js`, `transfers.js`, `fuel.js` y `dashboard.js`.
+- **Calidad de código y pruebas (`eslint.config.js`, `package.json`, `tests/`)**:
+  - Se instalaron `eslint`, `@eslint/js`, `globals` y `vitest` como dependencias de desarrollo y se agregaron los scripts `lint`, `test` y `test:run`.
+  - Se agregaron pruebas unitarias en `tests/format.test.js` y `tests/html-and-pwa.test.js` para utilidades de fechas en `America/Montevideo`, formateo numérico/monetario, `escapeHtml` y `isOfflineError`.
+- Se marcaron los 3 ítems de la sección 5 como resueltos en `POR_REVISAR.md`.
+
+### Decisiones tomadas
+
+- Mantener la compatibilidad con campos opcionales (`NULL`) en las restricciones `CHECK` de `traslados` y `combustible`, rechazando únicamente valores vacíos/solo espacios o kilometrajes negativos.
+- Postergar una cola de sincronización offline con IndexedDB como mejora futura opcional, priorizando por ahora un aviso inmediato y claro cuando no hay conexión.
+
+### Pendientes
+
+- Aplicar la migración `supabase/migrations/20261215000000_reinforce_constraints_rls_and_audit_triggers.sql` en el proyecto de Supabase en producción.
+
+### Validación
+
+- `npm.cmd run test:run`: 2 archivos de prueba, 13 tests aprobados (`tests/format.test.js` y `tests/html-and-pwa.test.js`).
+- `npm.cmd run lint`: `eslint .` finalizó sin errores ni advertencias.
+- `npm.cmd run build`: finalizó correctamente (`✓ 65 modules transformed`, `✓ built in 739ms`).
