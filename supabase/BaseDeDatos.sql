@@ -106,6 +106,8 @@ CREATE TABLE combustible (
     kilometros INTEGER,
     litros NUMERIC(8,2),
     kilometros_realizados INTEGER,
+    tipo_gasto TEXT NOT NULL DEFAULT 'Combustible',
+    tipo_gasto_otro TEXT,
     credito BOOLEAN NOT NULL DEFAULT FALSE,
     creado_por UUID
         REFERENCES auth.users(id),
@@ -118,6 +120,10 @@ CREATE TABLE combustible (
 
 CREATE INDEX IF NOT EXISTS idx_combustible_activo_fecha
 ON public.combustible (fecha_llenado DESC)
+WHERE archivado = FALSE;
+
+CREATE INDEX IF NOT EXISTS idx_combustible_tipo_gasto
+ON public.combustible (tipo_gasto)
 WHERE archivado = FALSE;
 
 -- Restricciones
@@ -139,6 +145,28 @@ CHECK (kilometros >= 0);
 ALTER TABLE combustible
 ADD CONSTRAINT chk_kilometros_realizados
 CHECK (kilometros_realizados >= 0);
+
+-- Tipos de gasto admitidos
+ALTER TABLE combustible
+ADD CONSTRAINT chk_tipo_gasto
+CHECK (tipo_gasto IN (
+    'Combustible',
+    'Patente',
+    'Seguro',
+    'Mantenimiento',
+    'Peajes',
+    'Otro'
+));
+
+ALTER TABLE combustible
+ADD CONSTRAINT chk_tipo_gasto_otro
+CHECK (
+    tipo_gasto <> 'Otro'
+    OR (
+        tipo_gasto_otro IS NOT NULL
+        AND char_length(btrim(tipo_gasto_otro)) > 0
+    )
+);
 
 -- Activa capa de seguridad que permite decidir qué filas puede ver o modificar cada usuario. 
 -- Usuario autenticado → puede acceder. Usuario no autenticado → no puede acceder. Todos los autenticados tienen = permisos
@@ -257,6 +285,7 @@ AS $$
             SELECT SUM(c.precio)
             FROM public.combustible AS c
             WHERE c.archivado = FALSE
+              AND c.tipo_gasto = 'Combustible'
               AND c.fecha_llenado >= p_start_date
               AND c.fecha_llenado < p_end_date
         ), 0) AS fuel_expense

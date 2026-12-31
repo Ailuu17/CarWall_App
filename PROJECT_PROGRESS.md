@@ -628,3 +628,30 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 - `npm.cmd run test:run`: 2 archivos de prueba, 13 tests aprobados (`tests/format.test.js` y `tests/html-and-pwa.test.js`).
 - `npm.cmd run lint`: `eslint .` finalizó sin errores ni advertencias.
 - `npm.cmd run build`: finalizó correctamente (`✓ 65 modules transformed`, `✓ built in 739ms`).
+
+## Sesión: 31/12/2026 - Gastos adicionales en Combustible
+
+### Avances realizados
+
+- Se amplió el módulo de Combustible para registrar otros tipos de gasto además de cargas de combustible.
+- Se añadió un desplegable con los tipos: Combustible, Patente, Seguro, Mantenimiento, Peajes y Otro.
+- “Lavado” se retiró de las opciones fijas. La migración convierte registros existentes de Lavado a tipo “Otro” con descripción “Lavado”.
+- Al seleccionar "Otro" se habilita un campo obligatorio para especificar el tipo de gasto.
+- Los campos propios de combustible (kilometraje, litros y kilómetros realizados) se muestran únicamente cuando el tipo seleccionado es Combustible.
+- Las tarjetas y los filtros de la tabla incluyen el tipo de gasto.
+- Se creó `supabase/migrations/20261231000000_add_expense_types_to_combustible.sql`.
+- La métrica "Combustible del mes" del dashboard continuará considerando exclusivamente registros cuyo tipo sea Combustible.
+
+### Decisiones tomadas
+
+- Mantener la tabla `combustible` como contenedor de combustible y demás gastos del camión.
+- Agregar `tipo_gasto` y `tipo_gasto_otro` para conservar la compatibilidad con los registros existentes.
+- Asignar "Combustible" automáticamente a los registros anteriores que no tengan tipo.
+- Mantener la fecha, el importe y el pago con crédito como campos comunes a todos los gastos.
+- Actualizar `supabase/BaseDeDatos.sql` como esquema principal completo: incluye las columnas de tipo de gasto, sus restricciones, el índice por tipo y la métrica del dashboard que excluye otros gastos.
+- Actualizar la migración existente para quitar “Lavado” de los tipos admitidos y convertir cualquier registro previo de Lavado a “Otro” con descripción “Lavado”.
+
+### Pendientes
+
+- Aplicar la migración `supabase/migrations/20261231000000_add_expense_types_to_combustible.sql` en Supabase.
+- Verificar desde celular que el campo "Otro" se habilita y valida correctamente.

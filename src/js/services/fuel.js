@@ -2,7 +2,7 @@ import { supabase } from "../config/supabase.js";
 
 const pageSize = 1000;
 const fuelFields =
-  "id, fecha_llenado, precio, kilometros, litros, kilometros_realizados, credito, creado_por, creado_en, modificado_por, modificado_en";
+  "id, fecha_llenado, tipo_gasto, tipo_gasto_otro, precio, kilometros, litros, kilometros_realizados, credito, creado_por, creado_en, modificado_por, modificado_en";
 
 export async function getFuelEntries() {
   const records = [];

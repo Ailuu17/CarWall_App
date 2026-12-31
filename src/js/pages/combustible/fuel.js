@@ -18,6 +18,11 @@ import { fuelErrorMessage, openFuelForm } from "./fuelForm.js";
 import { OFFLINE_MUTATION_MESSAGE } from "../../utils/pwa.js";
 
 function cardMarkup(entry, session, profiles) {
+  const expenseType =
+    entry.tipo_gasto === "Otro"
+      ? entry.tipo_gasto_otro || "Otro"
+      : entry.tipo_gasto || "Combustible";
+
   return `
     <article class="record-card fuel-card">
       <div class="record-card__heading">
@@ -25,12 +30,15 @@ function cardMarkup(entry, session, profiles) {
         <strong>${formatOptionalCurrency(entry.precio)}</strong>
       </div>
       <dl class="fuel-card__data">
+        <dt>Tipo de gasto</dt>
+        <dd>${escapeHtml(expenseType)}</dd>
+        ${expenseType === "Combustible" || entry.tipo_gasto === "Combustible" ? `
         <dt>Kilometraje</dt>
         <dd>${formatOptionalNumber(entry.kilometros, " km")}</dd>
         <dt>Litros</dt>
         <dd>${formatOptionalNumber(entry.litros, " L")}</dd>
         <dt>Kilómetros realizados</dt>
-        <dd>${formatOptionalNumber(entry.kilometros_realizados, " km")}</dd>
+        <dd>${formatOptionalNumber(entry.kilometros_realizados, " km")}</dd>` : ""}
         <dt>Pagado con crédito</dt>
         <dd>${entry.credito ? "Sí" : "No"}</dd>
       </dl>
@@ -66,11 +74,11 @@ export async function renderFuel(container, session, options = {}) {
     <section class="fuel">
       <div class="page__heading">
         <div>
-          <h1>Combustible</h1>
-          <p>Consulta y administra las cargas de combustible.</p>
+          <h1>Combustible y gastos</h1>
+          <p>Consulta y administra combustible y otros gastos del camión.</p>
         </div>
         <button class="primary-button page__new" id="new-fuel" type="button">
-          Nueva carga
+          Nuevo gasto
         </button>
       </div>
 
@@ -82,7 +90,7 @@ export async function renderFuel(container, session, options = {}) {
       <div class="filter-panel fuel-filters" aria-label="Buscar y filtrar cargas">
         <label class="filter-panel__search">
           Buscar
-          <input id="fuel-search" type="search" placeholder="Kilometraje o litros" />
+          <input id="fuel-search" type="search" placeholder="Tipo de gasto, kilometraje o litros" />
         </label>
         <label>
           Mes
@@ -108,6 +116,18 @@ export async function renderFuel(container, session, options = {}) {
             <option value="">Todos</option>
             <option value="true">Sí</option>
             <option value="false">No</option>
+          </select>
+        </label>
+        <label>
+          Tipo de gasto
+          <select id="fuel-type-filter">
+            <option value="">Todos</option>
+            <option value="Combustible">Combustible</option>
+            <option value="Patente">Patente</option>
+            <option value="Seguro">Seguro</option>
+            <option value="Mantenimiento">Mantenimiento</option>
+            <option value="Peajes">Peajes</option>
+            <option value="Otro">Otros</option>
           </select>
         </label>
         <label>
@@ -151,6 +171,7 @@ export async function renderFuel(container, session, options = {}) {
   const monthFilter = container.querySelector("#fuel-month");
   const yearFilter = container.querySelector("#fuel-year");
   const creditFilter = container.querySelector("#fuel-credit-filter");
+  const typeFilter = container.querySelector("#fuel-type-filter");
   const sortField = container.querySelector("#fuel-sort-field");
   const sortDirection = container.querySelector("#fuel-sort-direction");
   const periodLabel = container.querySelector("#fuel-period-label");
@@ -188,8 +209,13 @@ export async function renderFuel(container, session, options = {}) {
     const filtered = periodEntries.filter((entry) => {
       const matchesCredit =
         !creditFilter.value || entry.credito === (creditFilter.value === "true");
+      const matchesType =
+        !typeFilter.value ||
+        (entry.tipo_gasto ?? "Combustible") === typeFilter.value;
       const searchable = [
         entry.fecha_llenado,
+        entry.tipo_gasto ?? "Combustible",
+        entry.tipo_gasto_otro,
         entry.kilometros,
         entry.litros,
         entry.kilometros_realizados,
@@ -199,6 +225,7 @@ export async function renderFuel(container, session, options = {}) {
         .toLocaleLowerCase("es-UY");
       return (
         matchesCredit &&
+        matchesType &&
         (!query ||
           searchable.includes(query) ||
           searchable.includes(normalizedQuery))
@@ -225,7 +252,7 @@ export async function renderFuel(container, session, options = {}) {
 
     status.classList.remove("status-message--error");
     status.textContent = [
-      `${filtered.length} ${filtered.length === 1 ? "carga" : "cargas"}`,
+      `${filtered.length} ${filtered.length === 1 ? "gasto" : "gastos"}`,
       profileLoadWarning,
     ]
       .filter(Boolean)
@@ -278,8 +305,11 @@ export async function renderFuel(container, session, options = {}) {
   }
 
   function latestFuelEntry() {
-    if (!entries.length) return null;
-    return entries.toSorted(
+    const fuelEntries = entries.filter(
+      (entry) => (entry.tipo_gasto ?? "Combustible") === "Combustible",
+    );
+    if (!fuelEntries.length) return null;
+    return fuelEntries.toSorted(
       (first, second) =>
         second.fecha_llenado.localeCompare(first.fecha_llenado) ||
         Number(second.kilometros) - Number(first.kilometros),
@@ -301,7 +331,7 @@ export async function renderFuel(container, session, options = {}) {
   }
 
   newButton.addEventListener("click", () => openForm());
-  [search, monthFilter, yearFilter, creditFilter, sortField, sortDirection].forEach((control) => {
+  [search, monthFilter, yearFilter, creditFilter, typeFilter, sortField, sortDirection].forEach((control) => {
     control.addEventListener("input", drawList);
     control.addEventListener("change", drawList);
   });
@@ -320,8 +350,8 @@ export async function renderFuel(container, session, options = {}) {
 
     if (button.dataset.action === "archive") {
       const confirmed = await showConfirmDialog({
-        title: "Archivar carga de combustible",
-        message: `¿Archivar la carga del ${formatDate(entry.fecha_llenado)}?`,
+        title: "Archivar gasto",
+        message: `¿Archivar el gasto del ${formatDate(entry.fecha_llenado)}?`,
         confirmLabel: "Archivar",
         cancelLabel: "Cancelar",
         destructive: true,

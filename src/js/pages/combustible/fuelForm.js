@@ -17,6 +17,14 @@ export function fuelErrorMessage(error) {
     if (
       `${error.message} ${error.details ?? ""}`
         .toLocaleLowerCase("es-UY")
+        .includes("tipo_gasto")
+    ) {
+      return "No se encontraron las columnas de tipo de gasto. Aplica la migración de Supabase supabase/migrations/20261231000000_add_expense_types_to_combustible.sql y vuelve a cargar la página.";
+    }
+
+    if (
+      `${error.message} ${error.details ?? ""}`
+        .toLocaleLowerCase("es-UY")
         .includes("credito")
     ) {
       return "No se encontró la columna de crédito. Aplica la migración de Supabase supabase/migrations/20261210000000_add_credito_to_combustible.sql y vuelve a cargar la página.";
@@ -49,7 +57,7 @@ export function openFuelForm({
     <dialog class="app-dialog app-dialog--form" id="fuel-dialog" aria-labelledby="fuel-form-title">
       <section class="form-card">
         <div class="form-card__heading">
-          <h1 id="fuel-form-title">${editing ? "Editar carga" : "Nueva carga"}</h1>
+          <h1 id="fuel-form-title">${editing ? "Editar gasto" : "Nuevo gasto"}</h1>
           <button class="icon-button" id="cancel-fuel" type="button">Cerrar</button>
         </div>
         ${
@@ -62,22 +70,34 @@ export function openFuelForm({
         }
         <form class="record-form" id="fuel-form">
           <label>
-            Fecha de llenado
+            Fecha
             <input name="fecha_llenado" type="date" required value="${escapeHtml(entry?.fecha_llenado ?? today)}" />
           </label>
           <label>
+            Tipo de gasto
+            <select name="tipo_gasto" id="fuel-expense-type">
+              ${["Combustible", "Patente", "Seguro", "Mantenimiento", "Peajes", "Otro"]
+                .map((type) => `<option value="${type}" ${(entry?.tipo_gasto ?? "Combustible") === type ? "selected" : ""}>${type}</option>`)
+                .join("")}
+            </select>
+          </label>
+          <label id="fuel-other-expense-type" ${entry?.tipo_gasto !== "Otro" ? "hidden" : ""}>
+            Especificar otro gasto
+            <input name="tipo_gasto_otro" type="text" maxlength="100" value="${escapeHtml(entry?.tipo_gasto_otro ?? "")}" ${entry?.tipo_gasto === "Otro" ? "required" : ""} />
+          </label>
+          <label class="fuel-specific-field" ${entry?.tipo_gasto && entry.tipo_gasto !== "Combustible" ? "hidden" : ""}>
             Kilometraje actual
-            <input name="kilometros" type="number" min="0" step="1" inputmode="numeric" autofocus value="${escapeHtml(entry?.kilometros ?? "")}" />
+            <input name="kilometros" type="number" min="0" step="1" inputmode="numeric" value="${escapeHtml(entry?.kilometros ?? "")}" />
           </label>
           <label>
             Total pagado (UYU)
             <input name="precio" type="number" min="0" step="0.01" inputmode="decimal" value="${escapeHtml(entry?.precio ?? "")}" />
           </label>
-          <label>
+          <label class="fuel-specific-field" ${entry?.tipo_gasto && entry.tipo_gasto !== "Combustible" ? "hidden" : ""}>
             Litros
             <input name="litros" type="number" min="0.01" step="0.01" inputmode="decimal" value="${escapeHtml(entry?.litros ?? "")}" />
           </label>
-          <label>
+          <label class="fuel-specific-field" ${entry?.tipo_gasto && entry.tipo_gasto !== "Combustible" ? "hidden" : ""}>
             Kilómetros realizados desde la carga anterior
             <input name="kilometros_realizados" type="number" min="0" step="1" inputmode="numeric" value="${escapeHtml(entry?.kilometros_realizados ?? "")}" />
           </label>
@@ -91,7 +111,7 @@ export function openFuelForm({
           ${editing ? auditSectionMarkup(entry, profiles, session) : ""}
           <p class="record-form__status" id="fuel-form-status" role="alert"></p>
           <button class="primary-button record-form__submit" type="submit">
-            ${editing ? "Guardar cambios" : "Guardar carga"}
+            ${editing ? "Guardar cambios" : "Guardar gasto"}
           </button>
         </form>
       </section>
@@ -100,7 +120,30 @@ export function openFuelForm({
 
   const dialog = formContainer.querySelector("#fuel-dialog");
   const form = formContainer.querySelector("#fuel-form");
+  const expenseType = formContainer.querySelector("#fuel-expense-type");
+  const otherExpenseType = formContainer.querySelector("#fuel-other-expense-type");
+  const otherExpenseInput = otherExpenseType.querySelector("input");
+  const fuelSpecificFields = formContainer.querySelectorAll(".fuel-specific-field");
   let closedByPopstate = false;
+
+  function updateExpenseFields() {
+    const isFuel = expenseType.value === "Combustible";
+    const isOther = expenseType.value === "Otro";
+
+    fuelSpecificFields.forEach((field) => {
+      field.hidden = !isFuel;
+      field.querySelectorAll("input").forEach((input) => {
+        input.disabled = !isFuel;
+      });
+    });
+
+    otherExpenseType.hidden = !isOther;
+    otherExpenseInput.required = isOther;
+    otherExpenseInput.disabled = !isOther;
+  }
+
+  expenseType.addEventListener("change", updateExpenseFields);
+  updateExpenseFields();
 
   if (newButton) newButton.hidden = true;
   dialog.addEventListener("close", () => {
@@ -119,14 +162,32 @@ export function openFuelForm({
     const submit = form.querySelector("[type='submit']");
     const formStatus = form.querySelector("#fuel-form-status");
     const values = Object.fromEntries(new FormData(form));
+    values.tipo_gasto = String(values.tipo_gasto ?? "Combustible").trim();
+    values.tipo_gasto_otro =
+      values.tipo_gasto === "Otro"
+        ? String(values.tipo_gasto_otro ?? "").trim()
+        : null;
+
+    if (values.tipo_gasto === "Otro" && !values.tipo_gasto_otro) {
+      formStatus.textContent = "Especificá el tipo de gasto.";
+      otherExpenseInput.focus();
+      return;
+    }
+
     values.precio = values.precio === "" ? null : Number(values.precio);
-    values.kilometros =
-      values.kilometros === "" ? null : Number(values.kilometros);
-    values.litros = values.litros === "" ? null : Number(values.litros);
-    values.kilometros_realizados =
-      values.kilometros_realizados === ""
-        ? null
-        : Number(values.kilometros_realizados);
+    if (values.tipo_gasto === "Combustible") {
+      values.kilometros =
+        values.kilometros === "" ? null : Number(values.kilometros);
+      values.litros = values.litros === "" ? null : Number(values.litros);
+      values.kilometros_realizados =
+        values.kilometros_realizados === ""
+          ? null
+          : Number(values.kilometros_realizados);
+    } else {
+      values.kilometros = null;
+      values.litros = null;
+      values.kilometros_realizados = null;
+    }
     values.credito = values.credito === "true";
 
     if (!navigator.onLine) {
