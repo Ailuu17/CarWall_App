@@ -82,7 +82,7 @@ function renderApp(
   app.innerHTML = `
     <div class="app-shell">
       <header class="app-header">
-        <img src="/assets/logo_circular.png" alt="CarWall" />
+        <img src="${import.meta.env.BASE_URL}assets/logo_circular.png" alt="CarWall" />
         <button class="icon-button" id="logout-button" type="button" aria-label="Cerrar sesión">
           Cerrar
         </button>
@@ -217,7 +217,7 @@ async function login(credentials) {
 function renderInitialLoading() {
   app.innerHTML = `
     <div class="app-loading" role="status" aria-live="polite">
-      <img class="app-loading__logo" src="/assets/logo_circular.png" alt="CarWall" />
+      <img class="app-loading__logo" src="${import.meta.env.BASE_URL}assets/logo_circular.png" alt="CarWall" />
       <p>Verificando sesión...</p>
     </div>
   `;

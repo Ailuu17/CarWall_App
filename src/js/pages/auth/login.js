@@ -4,7 +4,7 @@ export function renderLogin(app, onLogin) {
       <div class="auth-card__brand">
         <img
           class="auth-card__logo"
-          src="/assets/logo_cuadrado.jpg"
+          src="${import.meta.env.BASE_URL}assets/logo_cuadrado.jpg"
           alt="CarWall"
         />
         <h1>Iniciar sesión</h1>

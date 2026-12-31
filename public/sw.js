@@ -3,18 +3,21 @@ const SHELL_CACHE = `carwall-shell-${CACHE_VERSION}`;
 const ASSETS_CACHE = `carwall-assets-${CACHE_VERSION}`;
 const ACTIVE_CACHES = [SHELL_CACHE, ASSETS_CACHE];
 const MAX_ASSET_CACHE_ENTRIES = 30;
+const BASE_URL = new URL("./", self.location.href);
+const basePath = BASE_URL.pathname;
 
 const APP_SHELL = [
-  "/",
-  "/index.html",
-  "/manifest.webmanifest",
-  "/favicon.png",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/assets/logo_circular.png",
-  "/assets/logo_cuadrado.jpg",
-  "/assets/logo_sin_fondo.png",
+  BASE_URL.href,
+  `${BASE_URL.href}index.html`,
+  `${BASE_URL.href}manifest.webmanifest`,
+  `${BASE_URL.href}favicon.png`,
+  `${BASE_URL.href}icons/icon-192.png`,
+  `${BASE_URL.href}icons/icon-512.png`,
+  `${BASE_URL.href}assets/logo_circular.png`,
+  `${BASE_URL.href}assets/logo_cuadrado.jpg`,
+  `${BASE_URL.href}assets/logo_sin_fondo.png`,
 ];
+const INDEX_URL = `${BASE_URL.href}index.html`;
 
 async function trimCache(cacheName, maxEntries) {
   const cache = await caches.open(cacheName);
@@ -30,13 +33,13 @@ async function networkFirstNavigation(request) {
     const response = await fetch(request);
     if (response.ok) {
       const cache = await caches.open(SHELL_CACHE);
-      await cache.put("/index.html", response.clone());
+      await cache.put(INDEX_URL, response.clone());
     }
     return response;
   } catch {
     return (
       (await caches.match(request)) ||
-      (await caches.match("/index.html")) ||
+      (await caches.match(INDEX_URL)) ||
       Response.error()
     );
   }
@@ -95,7 +98,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   const isViteBundle =
-    url.pathname.startsWith("/assets/") && /\.(js|css)$/i.test(url.pathname);
+    url.pathname.startsWith(`${basePath}assets/`) && /\.(js|css)$/i.test(url.pathname);
 
   event.respondWith(
     isViteBundle
