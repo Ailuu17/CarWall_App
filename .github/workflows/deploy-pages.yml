@@ -32,6 +32,9 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://wtixfjddgfduyzfpnnzv.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_qw9k4g8YHj7MPv4b9QnPVw_sO2-9bKY
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
