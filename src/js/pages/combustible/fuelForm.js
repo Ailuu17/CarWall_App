@@ -91,7 +91,7 @@ export function openFuelForm({
           </label>
           <label>
             Total pagado (UYU)
-            <input name="precio" type="number" min="0" step="0.01" inputmode="decimal" value="${escapeHtml(entry?.precio ?? "")}" />
+            <input name="precio" type="number" min="0" step="0.01" inputmode="decimal" required value="${escapeHtml(entry?.precio ?? "")}" />
           </label>
           <label class="fuel-specific-field" ${entry?.tipo_gasto && entry.tipo_gasto !== "Combustible" ? "hidden" : ""}>
             Litros
@@ -171,6 +171,12 @@ export function openFuelForm({
     if (values.tipo_gasto === "Otro" && !values.tipo_gasto_otro) {
       formStatus.textContent = "Especificá el tipo de gasto.";
       otherExpenseInput.focus();
+      return;
+    }
+
+    if (values.precio === "") {
+      formStatus.textContent = "Ingresá el total pagado.";
+      form.querySelector('[name="precio"]').focus();
       return;
     }
 

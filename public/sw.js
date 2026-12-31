@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const SHELL_CACHE = `carwall-shell-${CACHE_VERSION}`;
 const ASSETS_CACHE = `carwall-assets-${CACHE_VERSION}`;
 const ACTIVE_CACHES = [SHELL_CACHE, ASSETS_CACHE];

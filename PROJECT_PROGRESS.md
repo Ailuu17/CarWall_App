@@ -638,6 +638,11 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 - “Lavado” se retiró de las opciones fijas. La migración convierte registros existentes de Lavado a tipo “Otro” con descripción “Lavado”.
 - Al seleccionar "Otro" se habilita un campo obligatorio para especificar el tipo de gasto.
 - Los campos propios de combustible (kilometraje, litros y kilómetros realizados) se muestran únicamente cuando el tipo seleccionado es Combustible.
+- El campo "Especificar otro gasto" se mantiene oculto y deshabilitado mientras no esté seleccionado el tipo "Otro".
+- Al cambiar a cualquier tipo distinto de Combustible, los campos específicos se deshabilitan y sus valores se limpian al guardar.
+- El campo "Total pagado" es obligatorio para todos los tipos de gasto.
+- Se agregó una carga compatible con bases de datos que todavía no tienen las columnas de tipo de gasto: mantiene los registros como "Combustible" y permite mostrar el formulario mientras se aplica la migración.
+- Se actualizó la versión de caché del PWA para renovar los archivos publicados en dispositivos instalados.
 - Las tarjetas y los filtros de la tabla incluyen el tipo de gasto.
 - Se creó `supabase/migrations/20261231000000_add_expense_types_to_combustible.sql`.
 - La métrica "Combustible del mes" del dashboard continuará considerando exclusivamente registros cuyo tipo sea Combustible.
@@ -654,4 +659,10 @@ Registro técnico de avances, decisiones, pendientes y problemas detectados en c
 ### Pendientes
 
 - Aplicar la migración `supabase/migrations/20261231000000_add_expense_types_to_combustible.sql` en Supabase.
-- Verificar desde celular que el campo "Otro" se habilita y valida correctamente.
+- Verificar desde celular que los campos dinámicos se muestran y ocultan correctamente según el tipo de gasto.
+
+### Validación
+
+- `npm.cmd run test:run`: 2 archivos de prueba, 13 tests aprobados.
+- `npm.cmd run lint`: finalizó sin errores ni advertencias.
+- `npm.cmd run build`: compilación de producción completada correctamente.
